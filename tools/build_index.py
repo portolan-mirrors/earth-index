@@ -49,6 +49,8 @@ FILE_EXT = "https://stac-extensions.github.io/file/v2.1.0/schema.json"
 TABLE_EXT = "https://stac-extensions.github.io/table/v1.2.0/schema.json"
 EMBEDDINGS = "sentinel2-yearly-embeddings"
 MOSAICS = "sentinel2-temporal-mosaics"
+# The mosaic period the default style and the thumbnail show.
+DEFAULT_PERIOD = "2023-01-01_2024-01-01"
 # Every embedding file's footer must say this, or the documentation is wrong.
 EMB_MODEL = "dinov2_vits14_softcon"
 EMB_DIM = 384
@@ -419,6 +421,12 @@ def build(cid: str, snapshot: dict, state_path: Path, force: bool = False) -> di
     # The footprint tiles cover every period, so any changed partition stales them.
     if restyled or prior.get("pending_footprints"):
         state["pending_footprints"] = True
+    # The thumbnail draws the default period's overview (mosaics) or the
+    # footprints (embeddings). It is marked stale in the same write that makes
+    # it so, and only a successful render clears the mark.
+    if cid == MOSAICS and "overview" in periods.get(DEFAULT_PERIOD, {}).get("pending", []) \
+            or cid == EMBEDDINGS and state.get("pending_footprints"):
+        state["pending_thumbnail"] = True
     write_json(state_path, state)
     # Anything in the state that moved (drop lists, counts, removals) changes
     # the published tree, even when no partition was rewritten.

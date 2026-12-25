@@ -44,16 +44,9 @@ import upstream  # noqa: E402
 
 STATE = build_index.STATE
 SUMMARY = ROOT / "work" / "sync" / "summary.json"
-
-
-def mark_thumbnail(cid: str, pending: bool) -> None:
-    path = STATE / f"{cid}.json"
-    state = json.loads(path.read_text())
-    if pending:
-        state["pending_thumbnail"] = True
-    else:
-        state.pop("pending_thumbnail", None)
-    build_index.write_json(path, state)
+# Present from before the first state write until the tree is regenerated: a
+# run that stopped in between leaves it, and the next run rebuilds the tree.
+TREE_STALE = ROOT / "work" / "sync" / "tree-stale"
 
 
 def main() -> int:
@@ -65,6 +58,10 @@ def main() -> int:
     if args.from_published:
         got = build_catalog.download_published(missing_ok=True)
         print(f"published baseline: {got or 'none, every period is new'}", flush=True)
+
+    stale = TREE_STALE.exists()
+    TREE_STALE.parent.mkdir(parents=True, exist_ok=True)
+    TREE_STALE.touch()
 
     summary_path = STATE / "upstream.json"
     old_summary = json.loads(summary_path.read_text()) if summary_path.exists() else None
@@ -94,24 +91,18 @@ def main() -> int:
         if footprints:
             build_footprints.build(cid)
         result["footprints"] = footprints
-        # The thumbnail draws the default period's overview (mosaics) or the
-        # footprints (embeddings). Its need is recorded in the state before it
-        # is rendered, so a failed render is retried by the next run.
-        if (cid == build_index.MOSAICS and build_catalog.DEFAULT_PERIOD in overviews
-                or cid == build_index.EMBEDDINGS and footprints):
-            mark_thumbnail(cid, True)
-        if build_catalog.load_state(cid).get("pending_thumbnail"):
-            make_thumbnail.render(cid)
-            mark_thumbnail(cid, False)
-            result["thumbnail"] = True
+        # build_index marks the thumbnail stale in the state, so a failed
+        # render is retried by the next run.
+        result["thumbnail"] = make_thumbnail.render_pending(cid)
         results.append(result)
         print(json.dumps(result), flush=True)
 
-    changed = catalog_changed or any(
+    changed = stale or catalog_changed or any(
         r["rebuilt"] or r["removed"] or r["state_changed"] or r["overviews"] or r["footprints"]
         or r.get("thumbnail") for r in results)
     if changed:
         build_catalog.build()
+    TREE_STALE.unlink()
     SUMMARY.parent.mkdir(parents=True, exist_ok=True)
     SUMMARY.write_text(json.dumps({
         "changed": changed,

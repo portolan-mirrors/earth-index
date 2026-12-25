@@ -32,9 +32,9 @@ Every claim here is quoted from the publisher or measured from the files. The co
 
 ## Quirks
 
-- `good_pxl_pct` runs from 0 to 1. Multiply by 100 for a percentage. Some periods' partitions
-  have no such column (the publisher did not write it): read several periods with
-  `union_by_name = true`, and the missing values come back as null.
+- `good_pxl_pct` runs from 0 to 1. Multiply by 100 for a percentage. Every period's partition
+  has the same columns; `good_pxl_pct` is null where the publisher gave no value (all of
+  2019).
 - `datetime` is null; filter on `start_datetime` and `end_datetime`. `end_datetime` is the first
   day after the period.
 - Not every file carries `file:checksum`: only single-part uploads have an MD5 ETag. Compare
@@ -51,8 +51,7 @@ Every period at once, from the partitions (DuckDB reads the public bucket anonym
 ```sql
 SET s3_region = 'us-west-2';
 SELECT period, count(*) AS items, round(avg(good_pxl_pct), 3) AS mean_good
-FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/index/period=*/items.parquet', hive_partitioning = true,
-                  union_by_name = true)
+FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/index/period=*/items.parquet', hive_partitioning = true)
 GROUP BY period
 ORDER BY period;
 ```
@@ -62,8 +61,7 @@ The history of one MGRS tile across periods:
 ```sql
 SET s3_region = 'us-west-2';
 SELECT period, id, good_pxl_pct, len(generated_from) AS scenes
-FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/index/period=*/items.parquet', hive_partitioning = true,
-                  union_by_name = true)
+FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/index/period=*/items.parquet', hive_partitioning = true)
 WHERE "grid:code" = 'MGRS-20LKP'
 ORDER BY period;
 ```

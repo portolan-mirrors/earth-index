@@ -73,7 +73,7 @@ ATTRIBUTION = ("Earth Index by Earth Genome, CC BY 4.0. Contains modified Copern
 
 # The period the default style and the thumbnail show: the latest period
 # with near-global cover.
-DEFAULT_PERIOD = "2023-01-01_2024-01-01"
+DEFAULT_PERIOD = build_index.DEFAULT_PERIOD
 SECOND_PERIOD = "2022-01-01_2023-01-01"
 # A Barcelona point (Placa de Catalunya), the publisher's own naming example
 # is tile 31TDF; the recipes use it.
@@ -822,9 +822,9 @@ Every claim here is quoted from the publisher or measured from the files. The co
 
 ## Quirks
 
-- `good_pxl_pct` runs from 0 to 1. Multiply by 100 for a percentage. Some periods' partitions
-  have no such column (the publisher did not write it): read several periods with
-  `union_by_name = true`, and the missing values come back as null.
+- `good_pxl_pct` runs from 0 to 1. Multiply by 100 for a percentage. Every period's partition
+  has the same columns; `good_pxl_pct` is null where the publisher gave no value (all of
+  2019).
 - `datetime` is null; filter on `start_datetime` and `end_datetime`. `end_datetime` is the first
   day after the period.
 - Not every file carries `file:checksum`: only single-part uploads have an MD5 ETag. Compare
@@ -841,8 +841,7 @@ Every period at once, from the partitions (DuckDB reads the public bucket anonym
 ```sql
 SET s3_region = 'us-west-2';
 SELECT period, count(*) AS items, round(avg(good_pxl_pct), 3) AS mean_good
-FROM read_parquet('{S3}/{cid}/index/period=*/items.parquet', hive_partitioning = true,
-                  union_by_name = true)
+FROM read_parquet('{S3}/{cid}/index/period=*/items.parquet', hive_partitioning = true)
 GROUP BY period
 ORDER BY period;
 ```
@@ -852,8 +851,7 @@ The history of one MGRS tile across periods:
 ```sql
 SET s3_region = 'us-west-2';
 SELECT period, id, good_pxl_pct, len(generated_from) AS scenes
-FROM read_parquet('{S3}/{cid}/index/period=*/items.parquet', hive_partitioning = true,
-                  union_by_name = true)
+FROM read_parquet('{S3}/{cid}/index/period=*/items.parquet', hive_partitioning = true)
 WHERE "grid:code" = 'MGRS-20LKP'
 ORDER BY period;
 ```
@@ -1248,7 +1246,7 @@ def build() -> None:
         if state.get("pending_footprints") or "footprints" not in state:
             raise SystemExit(f"{cid}: footprints are pending; run tools/build_footprints.py")
         if state.get("pending_thumbnail"):
-            raise SystemExit(f"{cid}: the thumbnail is pending; run tools/make_thumbnail.py")
+            raise SystemExit(f"{cid}: the thumbnail is pending; run tools/make_thumbnail.py {cid}")
         for period, p in state["periods"].items():
             if p.get("pending"):
                 raise SystemExit(f"{cid} {period}: {p['pending']} pending; rebuild it first")

@@ -17,6 +17,7 @@ previous thumbnail is kept.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import subprocess
 import sys
@@ -114,6 +115,11 @@ def render(cid: str) -> Path:
     out = cdir / "thumbnail.png"
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(out, optimize=True)
     print(f"{cid}: {cover:.0%} of the frame coloured -> {out}")
+    state_path = build_index.STATE / f"{cid}.json"
+    if state_path.exists():
+        state = json.loads(state_path.read_text())
+        if state.pop("pending_thumbnail", None):
+            build_index.write_json(state_path, state)
     return out
 
 
@@ -124,6 +130,15 @@ def main() -> int:
     for cid in args.collections:
         render(cid)
     return 0
+
+
+def render_pending(cid: str) -> bool:
+    """Render the thumbnail if the state marks it stale (render clears the mark)."""
+    path = build_index.STATE / f"{cid}.json"
+    if not json.loads(path.read_text()).get("pending_thumbnail"):
+        return False
+    render(cid)
+    return True
 
 
 if __name__ == "__main__":

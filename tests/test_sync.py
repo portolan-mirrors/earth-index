@@ -167,6 +167,28 @@ with tempfile.TemporaryDirectory() as tmp:
         check(s["footprints"].get("processing_months") == ["2025-03"],
               "a build dropped the footprint info")
 
+# --- a stale default overview marks the thumbnail stale in the same write ----
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    D = build_index.DEFAULT_PERIOD
+    tci = upstream.DATA + PREFIX + f"31TDF_{D}/TCI.tif"
+    listing = {PREFIX + f"31TDF_{D}/TCI.tif": {"size": 7, "etag": "b" * 32}}
+    snap = {"collection": {"id": build_index.MOSAICS, "license": "CC-BY-4.0"},
+            "items": [item("31TDF", D, {"TCI": tci})], "listing": listing}
+    with mock.patch.object(build_index, "CATALOG", tmp / "catalog"):
+        state = tmp / "state.json"
+        build_index.build(build_index.MOSAICS, snap, state)
+        s = json.loads(state.read_text())
+        check(s["periods"][D]["pending"] == ["overview"] and s.get("pending_thumbnail"),
+              "a pending default overview did not mark the thumbnail")
+        s.pop("pending_thumbnail")
+        s["periods"][D]["overview"] = {"size": 1}
+        s["periods"][D]["pending"] = []
+        build_index.write_json(state, s)
+        build_index.build(build_index.MOSAICS, snap, state, force=True)
+        s = json.loads(state.read_text())
+        check(not s.get("pending_thumbnail"), "a forced rewrite with a kept overview marked it")
+
 # --- every mosaic partition has one Parquet schema ---------------------------
 with tempfile.TemporaryDirectory() as tmp:
     import pyarrow.parquet as pq
