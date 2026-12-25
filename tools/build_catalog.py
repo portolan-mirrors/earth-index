@@ -692,7 +692,7 @@ def dropped_text(cid: str, state: dict) -> str:
         if "no assets upstream" in d["assets"]:
             empty = d["assets"]["no assets upstream"]
             why = "; ".join(filter(None, [why, "no assets upstream" if empty == d["items"]
-                                          else f"{fmt(empty)} with no assets upstream"]))
+                                          else f"{fmt(empty)} item{'' if empty == 1 else 's'} with no assets upstream"]))
         lines.append(f"- The whole {label(period)} period, {items}: {why}.")
     for period, p in sorted(state["periods"].items()):
         for item_id, reasons in sorted(p["dropped_items"].items()):
