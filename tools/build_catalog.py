@@ -685,10 +685,14 @@ def period_table(cid: str, state: dict) -> str:
 def dropped_text(cid: str, state: dict) -> str:
     lines = []
     for period, d in sorted(state.get("dropped_periods", {}).items()):
-        why = "; ".join(f"{fmt(n)} {'item' if r == 'no assets upstream' else 'file'}"
-                        f"{'' if n == 1 else 's'} {'with ' + r if r == 'no assets upstream' else r}"
-                        for r, n in sorted(d["assets"].items()))
         items = f"{fmt(d['items'])} item{'' if d['items'] == 1 else 's'}"
+        files = {r: n for r, n in d["assets"].items() if r != "no assets upstream"}
+        why = "; ".join(f"{fmt(n)} file{'' if n == 1 else 's'} {r}"
+                        for r, n in sorted(files.items()))
+        if "no assets upstream" in d["assets"]:
+            empty = d["assets"]["no assets upstream"]
+            why = "; ".join(filter(None, [why, "no assets upstream" if empty == d["items"]
+                                          else f"{fmt(empty)} with no assets upstream"]))
         lines.append(f"- The whole {label(period)} period, {items}: {why}.")
     for period, p in sorted(state["periods"].items()):
         for item_id, reasons in sorted(p["dropped_items"].items()):

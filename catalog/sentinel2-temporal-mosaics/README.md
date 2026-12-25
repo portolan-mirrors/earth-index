@@ -70,7 +70,7 @@ The STAC API gives the licence of this collection as `CC-BY-4.0` ([Creative Comm
 - Most band files were uploaded in parts, so their ETag is not a digest of the bytes. Those
   carry `file:size` only; the column "Files with an MD5" above counts the others.
 - What this mirror leaves out, because the files are not public or not there:
-  - The whole 2023-01-01 to 2023-06-01 period, 1 item: 1 item with no assets upstream.
+  - The whole 2023-01-01 to 2023-06-01 period, 1 item: no assets upstream.
   - The whole 2024 period, 1,018 items: 13,162 files not on Source Cooperative.
   - Item `14VPP_2023-01-01_2024-01-01` (2023): no assets upstream.
   - Item `37TFF_2023-01-01_2024-01-01` (2023): no assets upstream.
