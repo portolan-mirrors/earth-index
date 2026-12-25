@@ -126,11 +126,66 @@ with tempfile.TemporaryDirectory() as tmp:
         snap["listing"] = moved
         third = build_index.build(build_index.MOSAICS, snap, state)
         check(third["rebuilt"] == [P], "a changed ETag did not rebuild its period")
+        quiet = build_index.build(build_index.MOSAICS, snap, state)
+        check(not quiet["state_changed"], "an unchanged build reported a changed state")
+        # An item with no public file changes only the drop list: the
+        # partition stays, the state (and so the docs) move.
+        hidden = item("44XYZ", P, {"B01": "https://elsewhere/x.tif"})
+        snap["items"] = snap["items"] + [hidden]
+        drop = build_index.build(build_index.MOSAICS, snap, state)
+        s = json.loads(state.read_text())
+        check(drop["rebuilt"] == [] and drop["state_changed"],
+              "a new dropped item did not change the state")
+        check(f"44XYZ_{P}" in s["periods"][P]["dropped_items"], "the drop list was not refreshed")
+        # A forced rewrite with unchanged inputs keeps the overview.
+        s["periods"][P]["overview"] = {"size": 1}
+        build_index.write_json(state, s)
+        forced = build_index.build(build_index.MOSAICS, snap, state, force=True)
+        s = json.loads(state.read_text())
+        check(forced["rebuilt"] == [P] and s["periods"][P].get("overview") == {"size": 1}
+              and s["periods"][P]["pending"] == [], "a forced rewrite dropped the overview")
         snap["items"] = []
-        build_index.build(build_index.MOSAICS, snap, state)
+        gone = build_index.build(build_index.MOSAICS, snap, state)
         s = json.loads(state.read_text())
         check(s["removed_periods"] == [P] and s["periods"][P].get("removed_upstream"),
               "a period the publisher removed was not kept and marked")
+        check(gone["removed"] == [P], "a new removal was not reported")
+        still = build_index.build(build_index.MOSAICS, snap, state)
+        check(still["removed"] == [] and not still["state_changed"],
+              "a removal already published was reported again")
+        snap["items"] = [item("31TDF", P, {"B01": HREF.format("B01")}, good_pxl_pct=0.9)]
+        back = build_index.build(build_index.MOSAICS, snap, state)
+        s = json.loads(state.read_text())
+        check(back["rebuilt"] == [] and back["state_changed"]
+              and "removed_upstream" not in s["periods"][P] and s["removed_periods"] == [],
+              "a period that came back stayed marked as removed")
+        # The footprint info, with the processing months, survives a build.
+        s["footprints"] = {"size": 1, "processing_months": ["2025-03"]}
+        build_index.write_json(state, s)
+        build_index.build(build_index.MOSAICS, snap, state)
+        s = json.loads(state.read_text())
+        check(s["footprints"].get("processing_months") == ["2025-03"],
+              "a build dropped the footprint info")
+
+# --- every mosaic partition has one Parquet schema ---------------------------
+with tempfile.TemporaryDirectory() as tmp:
+    import pyarrow.parquet as pq
+    tmp = Path(tmp)
+    with_md5 = dict(files)
+    snap = {"collection": {"id": build_index.MOSAICS, "license": "CC-BY-4.0"},
+            "items": [item("31TDF", P, {"B01": HREF.format("B01")}, good_pxl_pct=0.9),
+                      item("31TDG", "2019-01-01_2020-01-01",
+                           {"B04": HREF.replace(P, "2019-01-01_2020-01-01").format("B04")
+                            .replace("31TDF", "31TDG")})],
+            "listing": with_md5}
+    with_md5[PREFIX + "31TDG_2019-01-01_2020-01-01/B04.tif"] = {"size": 5, "etag": "a-2"}
+    with mock.patch.object(build_index, "CATALOG", tmp / "catalog"):
+        build_index.build(build_index.MOSAICS, snap, tmp / "state.json")
+        paths = sorted((tmp / "catalog").rglob("items.parquet"))
+        schemas = {str(pq.read_schema(p).remove_metadata()) for p in paths}
+        check(len(paths) == 2 and len(schemas) == 1, "mosaic partitions differ in schema")
+        check(all(b"geo" in pq.read_metadata(p).metadata for p in paths),
+              "a mosaic partition lost its GeoParquet metadata")
 
 # --- the licence guard -------------------------------------------------------
 with mock.patch.object(upstream, "get_json", return_value={"id": "x", "license": "proprietary"}):
@@ -145,7 +200,29 @@ with mock.patch.object(upstream, "get_json", return_value={
         "links": []}):
     summary = upstream.catalog_summary()
     check(summary["excluded"] == {"other-one": "other", "new-open": "CC-BY-4.0"}, "excluded")
-    check(summary["newly_open"] == ["new-open"], "a newly open collection was not reported")
+    check(summary["open_unmirrored"] == ["new-open"], "an open collection was not listed")
+    check(upstream.newly_open(None, summary) == ["new-open"], "first run: open not reported")
+    check(upstream.newly_open(summary, summary) == [], "a known open collection was reported")
+    check(upstream.newly_open({"open_unmirrored": []}, summary) == ["new-open"],
+          "a collection that became open was not reported")
+
+# --- a second embeddings period stops the generator for review ---------------
+import build_catalog  # noqa: E402
+
+two = {"collection": build_index.EMBEDDINGS, "footprints": {"size": 1},
+       "periods": {"2024-01-01_2025-01-01": {}, "2025-01-01_2026-01-01": {}}}
+with mock.patch.object(build_catalog, "load_state",
+                       side_effect=lambda cid: two if cid == build_index.EMBEDDINGS
+                       else {"collection": cid, "footprints": {"size": 1}, "periods": {}}), \
+        mock.patch.object(build_catalog, "load_upstream_catalog", return_value={}), \
+        mock.patch.object(build_catalog, "write_json") as wrote:
+    try:
+        build_catalog.build()
+        errors.append("two embeddings periods were accepted")
+    except SystemExit as exc:
+        check("exactly one" in str(exc), f"unclear refusal: {exc}")
+    check(not any(build_index.EMBEDDINGS in str(c.args[0]) for c in wrote.call_args_list),
+          "the generator wrote embeddings files before refusing")
 
 # --- preflight ---------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:

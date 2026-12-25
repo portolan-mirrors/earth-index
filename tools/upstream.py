@@ -1,8 +1,9 @@
 """Read Earth Genome's STAC API and the Source Cooperative listing of its files.
 
-Two collections of https://stac.earthgenome.org are mirrored, the only two
-whose ``license`` field is ``CC-BY-4.0``. The other eight collections of that
-API say ``other`` or ``proprietary`` and are never read here.
+Two collections of https://stac.earthgenome.org are mirrored, two of those
+whose ``license`` field is ``CC-BY-4.0``, chosen as this mirror's scope. The
+API's other collections (``other``, ``proprietary``, or open but out of
+scope) are never read here beyond their ``license``.
 
 For each mirrored collection this module:
 
@@ -151,15 +152,24 @@ def licences() -> dict[str, str]:
 
 
 def catalog_summary() -> dict:
-    """The collections this mirror leaves out, and any newly open ones.
+    """The collections this mirror leaves out, with their licences.
 
-    A collection that becomes ``CC-BY-4.0`` is reported, never added: each
-    new dataset needs a person's review before it is mirrored.
+    ``open_unmirrored`` lists the left-out collections whose licence is
+    ``CC-BY-4.0``. They are reported, never added: each needs a person's
+    review before it is mirrored. ``newly_open`` compares two summaries.
     """
     found = licences()
     others = {cid: lic for cid, lic in found.items() if cid not in COLLECTIONS}
     return {"excluded": others,
-            "newly_open": sorted(cid for cid, lic in others.items() if lic == LICENCE)}
+            "open_unmirrored": sorted(cid for cid, lic in others.items() if lic == LICENCE)}
+
+
+def newly_open(old: dict | None, new: dict) -> list[str]:
+    """Collections open in ``new`` that were absent or not open in ``old``."""
+    old = old or {}
+    # "newly_open" was the key's name in the first published summaries.
+    before = set(old.get("open_unmirrored", old.get("newly_open", [])))
+    return sorted(set(new["open_unmirrored"]) - before)
 
 
 def write_gz_json(path: Path, value) -> None:

@@ -9,7 +9,7 @@ and the overview and footprint tiles. ``tools/build_index.py``,
 
 The tree:
 
-- ``catalog.json`` with two child collections, the only two collections of
+- ``catalog.json`` with two child collections, two of the collections of
   Earth Genome's STAC API whose ``license`` is ``CC-BY-4.0``;
 - per collection: ``collection.json``, one item per compositing period
   (``<period>/<period>.json``), whose ``index`` asset is that period's
@@ -414,7 +414,11 @@ def styles(cid: str, state: dict) -> list[tuple[str, str, dict, bool]]:
 
 
 def footprint_months(state: dict) -> list[dict]:
-    return [{"processed": m} for m in state.get("processing_months", [])]
+    months = state["footprints"].get("processing_months")
+    if not months:
+        raise SystemExit(f"{state['collection']}: the footprint state lists no processing "
+                         "month; rebuild the footprints (tools/build_footprints.py)")
+    return [{"processed": m} for m in months]
 
 
 # ----------------------------------------------------------------- STAC
@@ -473,6 +477,7 @@ def period_item(cid: str, period: str, entry: dict) -> dict:
             "end_datetime": entry["end_datetime"],
             "updated": entry["synced"],
             "earthindex:source_updated": entry["source_updated"],
+            "table:columns": table_columns(cid),
         },
         "assets": assets,
         "links": [
@@ -628,7 +633,7 @@ def root(states: dict) -> dict:
         "id": "earth-index",
         "title": "Earth Index Sentinel-2 mosaics and embeddings (Earth Genome)",
         "description": (
-            "A Portolan catalog of the two openly licensed collections of [Earth Genome]"
+            "A Portolan catalog of two openly licensed collections of [Earth Genome]"
             "(https://earthgenome.org)'s [Earth Index](https://earthindex.ai) STAC API: "
             "cloud-free Sentinel-2 composites (2018 to 2024, near-global for 2022 and 2023) "
             "and 2024 image embeddings from a foundation model, both CC BY 4.0. Earth "
@@ -1142,10 +1147,9 @@ def root_readme(states: dict, others: dict) -> str:
     open_list = ", ".join(f"`{c}`" for c in opened)
     open_text = (f"""
 
-{len(opened)} more collections give `CC-BY-4.0`: {open_list}. They are Earth Genome's
-SSL4EO embeddings, including the V7 generation. They are open, but outside the scope of this
-mirror ([portolan-data#172](https://github.com/portolan-sdi/portolan-data/issues/172)), which
-covers the two collections above; they are not included.""" if opened else "")
+{len(opened)} more collections give `CC-BY-4.0`: {open_list}. They are open, but outside the
+scope of this mirror ([portolan-data#172](https://github.com/portolan-sdi/portolan-data/issues/172)),
+which covers the two collections above; they are not included.""" if opened else "")
     return f"""# Earth Index Sentinel-2 mosaics and embeddings (Earth Genome)
 
 {nav_md("catalog.json")}
@@ -1243,9 +1247,21 @@ def build() -> None:
     for cid, state in states.items():
         if state.get("pending_footprints") or "footprints" not in state:
             raise SystemExit(f"{cid}: footprints are pending; run tools/build_footprints.py")
+        if state.get("pending_thumbnail"):
+            raise SystemExit(f"{cid}: the thumbnail is pending; run tools/make_thumbnail.py")
         for period, p in state["periods"].items():
             if p.get("pending"):
                 raise SystemExit(f"{cid} {period}: {p['pending']} pending; rebuild it first")
+        if cid == EMBEDDINGS and len(state["periods"]) != 1:
+            # The embeddings docs describe one period, one model and one file
+            # format. A new period may be another model (V7 was): a person
+            # reads it and extends the docs before it is published.
+            raise SystemExit(f"{cid}: the state holds {len(state['periods'])} periods "
+                             f"({', '.join(sorted(state['periods']))}); the embeddings docs "
+                             "describe exactly one. Review the new period and extend "
+                             "embeddings_readme and embeddings_agents before publishing.")
+    # Every check passes before anything is written.
+    for cid, state in states.items():
         cdir = CATALOG / cid
         # Styles first: the collection records their sizes and checksums.
         for key, _, style, _ in styles(cid, state):

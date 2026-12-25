@@ -47,8 +47,105 @@
     "datetime": null,
     "start_datetime": "2024-03-01T00:00:00Z",
     "end_datetime": "2024-06-25T00:00:00Z",
-    "updated": "2026-12-25T06:26:10Z",
-    "earthindex:source_updated": "2024-06-25"
+    "updated": "2026-12-25T06:36:39Z",
+    "earthindex:source_updated": "2024-06-25",
+    "table:columns": [
+      {
+        "name": "type",
+        "type": "string",
+        "description": "STAC object type, `Feature` in every row."
+      },
+      {
+        "name": "stac_version",
+        "type": "string",
+        "description": "STAC version of the publisher's item."
+      },
+      {
+        "name": "stac_extensions",
+        "type": "list<string>",
+        "description": "Extension schemas of the item: the publisher's, plus the file extension this mirror adds for `file:size` and `file:checksum`."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "description": "The publisher's item id, `<MGRS tile>_<start>_<end>`, for example `31TDF_2023-01-01_2024-01-01`. It is also the folder or file name in Earth Genome's bucket. Unique within the collection."
+      },
+      {
+        "name": "geometry",
+        "type": "geometry",
+        "description": "Footprint of the MGRS tile as a polygon in OGC:CRS84 longitude and latitude, as the publisher wrote it, with its constant `z = 0` dropped."
+      },
+      {
+        "name": "bbox",
+        "type": "struct<xmin, ymin, xmax, ymax>",
+        "description": "Bounding box of `geometry` in degrees, the GeoParquet covering column."
+      },
+      {
+        "name": "links",
+        "type": "list<struct<href, rel, type>>",
+        "description": "The publisher's links: `self` (the item in the STAC API), `collection`, `parent` and `root`."
+      },
+      {
+        "name": "collection",
+        "type": "string",
+        "description": "The publisher's collection id, which is also this mirror's collection id."
+      },
+      {
+        "name": "datetime",
+        "type": "timestamp",
+        "description": "Null: each item is a composite over an interval, given by `start_datetime` and `end_datetime`. Where the publisher omitted the key, the mirror wrote it as null."
+      },
+      {
+        "name": "start_datetime",
+        "type": "timestamp",
+        "description": "Start of the compositing period, inclusive."
+      },
+      {
+        "name": "end_datetime",
+        "type": "timestamp",
+        "description": "End of the compositing period. The publisher gives the first day after the period, so the 2023 period ends `2024-01-01T00:00:00Z`."
+      },
+      {
+        "name": "grid:code",
+        "type": "string",
+        "description": "The MGRS tile, as `MGRS-<tile>`, for example `MGRS-31TDF`."
+      },
+      {
+        "name": "mgrs:utm_zone",
+        "type": "string",
+        "description": "UTM zone number of the MGRS tile, as text."
+      },
+      {
+        "name": "last_updated",
+        "type": "string",
+        "description": "The publisher's processing date of the item, as text. Its format varies: a date in the mosaics, a date and time in the embeddings."
+      },
+      {
+        "name": "assets",
+        "type": "struct",
+        "description": "One asset per band file the publisher lists and this mirror found in the public bucket: `B01` to `B12`, `B8A` (no `B10`) and `TCI`. Each holds `href` (the file on data.source.coop), `type`, `title`, `description`, `roles` (`TCI` only: `thumbnail` and `visual`), `file:size` (bytes, from the bucket listing) and `file:checksum` (an MD5 multihash, only for files uploaded in one part). An asset absent from an item is null."
+      },
+      {
+        "name": "generated_from",
+        "type": "list<string>",
+        "description": "URLs of the Sentinel-2 L2A items in Element 84's Earth Search STAC that went into the composite, as the publisher lists them."
+      },
+      {
+        "name": "good_pxl_pct",
+        "type": "double",
+        "description": "The publisher's estimate of the share of good (unmasked) pixels, from 0 to 1 despite its name. The publisher's README calls it \"the estimated percentage of 'good' (non masked) pixels\"."
+      },
+      {
+        "name": "proj:epsg",
+        "type": "int64",
+        "description": "`3857`: every band file is in Web Mercator."
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "description": "Not in the files: the Hive partition value from the path, `<start>_<end>`, which DuckDB adds with `hive_partitioning = true`."
+      }
+    ]
   },
   "assets": {
     "index": {
@@ -61,8 +158,8 @@
       "description": "One row per upstream item of 2024-03-01 to 2024-06-25, with the publisher's fields and the URLs, sizes and, where the bucket has one, MD5 checksums of its files.",
       "table:row_count": 10,
       "table:primary_geometry": "geometry",
-      "file:size": 45870,
-      "file:checksum": "1220d73ba171c9c365a937c2d86f3b2da2c779f56ad659517c6e5e230e4cc212b4a0"
+      "file:size": 51757,
+      "file:checksum": "1220378e83552e8798ddbc835925951b462f35a0c8f13b03eb63d696ed0edd07467b"
     },
     "overview": {
       "href": "../overviews/2024-03-01_2024-06-25.tif",

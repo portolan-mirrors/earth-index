@@ -7,7 +7,7 @@ name: docs-check
 
 on:
   schedule:
-    - cron: "41 6 * * 2"
+    - cron: "41 6 * * 4"
   workflow_dispatch:
 
 permissions:

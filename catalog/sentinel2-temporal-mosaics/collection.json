@@ -178,7 +178,7 @@
       ]
     }
   },
-  "updated": "2026-12-25T06:26:10Z",
+  "updated": "2026-12-25T06:36:39Z",
   "earthindex:source_updated": "2024-07-24",
   "partition:scheme": "hive",
   "partition:strategy": "attribute",
@@ -320,7 +320,7 @@
       "title": "Tile footprints (PMTiles, built from the index)",
       "description": "Vector tiles, layer `tiles`, zooms 0 to 8: one polygon per item and period, with the attributes the styles colour by.",
       "file:size": 22197996,
-      "file:checksum": "1220c0d07de2f33b1976e31192e6e3fe0c54604a71dca5acb055b1a7e98057460c93"
+      "file:checksum": "1220dbf6dc2d29fbe4aca2db34637921cc3d4e32b689d0b52e5bc8752c93d21b47aa"
     },
     "style-true-colour-2023": {
       "href": "./styles/true-colour-2023.json",

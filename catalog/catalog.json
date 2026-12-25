@@ -7,7 +7,7 @@
   ],
   "id": "earth-index",
   "title": "Earth Index Sentinel-2 mosaics and embeddings (Earth Genome)",
-  "description": "A Portolan catalog of the two openly licensed collections of [Earth Genome](https://earthgenome.org)'s [Earth Index](https://earthindex.ai) STAC API: cloud-free Sentinel-2 composites (2018 to 2024, near-global for 2022 and 2023) and 2024 image embeddings from a foundation model, both CC BY 4.0. Earth Genome's files stay where they are on Source Cooperative. This catalog adds an index per period as stac-geoparquet, overviews and footprint maps. The README lists the API's other collections and their licences; none is included. Read [AGENTS.md](AGENTS.md) before you query.",
+  "description": "A Portolan catalog of two openly licensed collections of [Earth Genome](https://earthgenome.org)'s [Earth Index](https://earthindex.ai) STAC API: cloud-free Sentinel-2 composites (2018 to 2024, near-global for 2022 and 2023) and 2024 image embeddings from a foundation model, both CC BY 4.0. Earth Genome's files stay where they are on Source Cooperative. This catalog adds an index per period as stac-geoparquet, overviews and footprint maps. The README lists the API's other collections and their licences; none is included. Read [AGENTS.md](AGENTS.md) before you query.",
   "keywords": [
     "Sentinel-2",
     "embeddings",
@@ -40,7 +40,7 @@
       ]
     }
   ],
-  "updated": "2026-12-25T06:26:14Z",
+  "updated": "2026-12-25T06:37:37Z",
   "links": [
     {
       "rel": "root",

@@ -1,8 +1,9 @@
 # Earth Index mirror: git-backed Portolan catalog
 
 The tools and the tracked metadata of a Portolan catalog of Earth Genome's
-Earth Index Sentinel-2 temporal mosaics and 2024 yearly embeddings, the two
-collections of <https://stac.earthgenome.org> whose licence is `CC-BY-4.0`.
+Earth Index Sentinel-2 temporal mosaics and 2024 yearly embeddings, two of
+the collections of <https://stac.earthgenome.org> whose licence is
+`CC-BY-4.0` (its other open collections are out of scope).
 It is published to Source Cooperative at `s3://portolan-mirrors/earth-index`
 and served at <https://data.source.coop/portolan-mirrors/earth-index/catalog.json>.
 Tracking issue: [portolan-data#172](https://github.com/portolan-sdi/portolan-data/issues/172).
@@ -33,14 +34,15 @@ git-ignored: they are built and published, never committed.
 ### State
 
 `work/state/<collection>.json` is what the tree is built from: per period, a
-fingerprint of its rows and its files' ETags, counts, the bbox, and the size
-and sha256 of the partition and overview; per collection, the footprint
-tiles and (embeddings) the footer facts of every file. `upstream.json` holds
-the licences of the API's other collections. All of it is published at
+fingerprint of its rows and its files' ETags, counts, what was dropped, the
+bbox, and the size and sha256 of the partition and overview; per collection,
+the footprint tiles (with, for the embeddings, the processing months its
+style colours) and the footer facts of every embedding file. `upstream.json`
+holds the licences of the API's other collections. All of it is published at
 `sync/` in the bucket, and `tools/build_catalog.py --from-published` rebuilds
 the tracked tree from it. A period's `pending` list, or a collection's
-`pending_footprints`, names what a sync still has to rebuild. Never hand-edit
-a state file.
+`pending_footprints` or `pending_thumbnail`, names what a sync still has to
+rebuild: rerunning `tools/sync.py` finishes it. Never hand-edit a state file.
 
 ### Building from scratch
 

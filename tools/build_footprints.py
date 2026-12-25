@@ -114,10 +114,11 @@ def build(cid: str) -> dict:
         shutil.move(str(tmp), str(out))
     info = {"features": n, "layer": LAYER, "maxzoom": MAXZOOM, "bounds": header_bounds(out),
             "size": out.stat().st_size, "sha256": build_index.sha256_file(out)}
-    state["footprints"] = info
     if cid == build_index.EMBEDDINGS:
         # The processing-month style's categories: every value the tiles hold.
-        state["processing_months"] = sorted(m for m in months if m)
+        # Kept with the tiles, so the two cannot separate.
+        info["processing_months"] = sorted(m for m in months if m)
+    state["footprints"] = info
     state.pop("pending_footprints", None)
     build_index.write_json(state_path, state)
     return info

@@ -46,6 +46,16 @@ STATE = build_index.STATE
 SUMMARY = ROOT / "work" / "sync" / "summary.json"
 
 
+def mark_thumbnail(cid: str, pending: bool) -> None:
+    path = STATE / f"{cid}.json"
+    state = json.loads(path.read_text())
+    if pending:
+        state["pending_thumbnail"] = True
+    else:
+        state.pop("pending_thumbnail", None)
+    build_index.write_json(path, state)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--from-published", action="store_true")
@@ -60,6 +70,9 @@ def main() -> int:
     old_summary = json.loads(summary_path.read_text()) if summary_path.exists() else None
     new_summary = upstream.catalog_summary()
     catalog_changed = new_summary != old_summary
+    opened = upstream.newly_open(old_summary, new_summary)
+    if opened:
+        print(f"newly open upstream collections (not mirrored): {', '.join(opened)}", flush=True)
     if catalog_changed:
         build_index.write_json(summary_path, new_summary)
 
@@ -68,25 +81,35 @@ def main() -> int:
         snapshot = upstream.crawl(cid)
         result = build_index.build(cid, snapshot, STATE / f"{cid}.json", force=args.force)
         state = build_catalog.load_state(cid)
+        overviews = []
         if cid == build_index.MOSAICS:
             for period, entry in sorted(state["periods"].items()):
                 if "overview" in entry.get("pending", []):
                     info = make_overview.build(period)
                     make_overview.update_state(period, info)
+                    overviews.append(period)
+        result["overviews"] = overviews
         state = build_catalog.load_state(cid)
-        if state.get("pending_footprints") or "footprints" not in state:
+        footprints = bool(state.get("pending_footprints") or "footprints" not in state)
+        if footprints:
             build_footprints.build(cid)
-            result["footprints"] = True
-        rebuilt = set(result["rebuilt"])
-        if cid == build_index.EMBEDDINGS and rebuilt or \
-                cid == build_index.MOSAICS and build_catalog.DEFAULT_PERIOD in rebuilt:
+        result["footprints"] = footprints
+        # The thumbnail draws the default period's overview (mosaics) or the
+        # footprints (embeddings). Its need is recorded in the state before it
+        # is rendered, so a failed render is retried by the next run.
+        if (cid == build_index.MOSAICS and build_catalog.DEFAULT_PERIOD in overviews
+                or cid == build_index.EMBEDDINGS and footprints):
+            mark_thumbnail(cid, True)
+        if build_catalog.load_state(cid).get("pending_thumbnail"):
             make_thumbnail.render(cid)
+            mark_thumbnail(cid, False)
             result["thumbnail"] = True
         results.append(result)
         print(json.dumps(result), flush=True)
 
-    changed = catalog_changed or any(r["rebuilt"] or r["removed"] or r.get("footprints")
-                                     for r in results)
+    changed = catalog_changed or any(
+        r["rebuilt"] or r["removed"] or r["state_changed"] or r["overviews"] or r["footprints"]
+        or r.get("thumbnail") for r in results)
     if changed:
         build_catalog.build()
     SUMMARY.parent.mkdir(parents=True, exist_ok=True)
@@ -95,11 +118,12 @@ def main() -> int:
         "rebuilt": {r["collection"]: r["rebuilt"] for r in results},
         "removed_periods": {r["collection"]: r["removed"] for r in results},
         "licences_changed": catalog_changed,
-        "newly_open_collections": new_summary["newly_open"],
+        "newly_open_collections": opened,
     }, indent=1) + "\n")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             out.write(f"changed={'true' if changed else 'false'}\n")
+            out.write(f"newly_open={' '.join(opened)}\n")
     print(f"changed={changed}", flush=True)
     return 0
 

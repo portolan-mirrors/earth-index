@@ -77,6 +77,8 @@ def problems(base: Path, state_dir: Path | None = None, public_base: str | None 
             state = json.loads(path.read_text())
             if state.get("pending_footprints"):
                 out.append(f"{path.name}: footprint tiles pending; finish tools/sync.py")
+            if state.get("pending_thumbnail"):
+                out.append(f"{path.name}: thumbnail pending; finish tools/sync.py")
             for period, entry in sorted(state.get("periods", {}).items()):
                 if entry.get("pending"):
                     out.append(f"{path.name} {period}: {entry['pending']} pending; "

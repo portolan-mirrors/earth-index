@@ -215,11 +215,89 @@ def bbox_of(rows: list[dict]) -> list[float]:
             max(b[2] for b in boxes), max(b[3] for b in boxes)]
 
 
-def write_partition(path: Path, rows: list[dict]) -> None:
+# Every mosaic partition has the same Parquet schema, whatever its items
+# hold, so the partitions read together (rashid PTL-DAT-014). rustac infers
+# the schema from the rows: a period where no file has an MD5 ETag, or no
+# item a good_pxl_pct, would otherwise lack those fields.
+MOSAIC_BANDS = ("B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B09", "B11",
+                "B12", "B8A", "TCI")
+MOSAIC_ORDER = ("type", "stac_version", "stac_extensions", "id", "proj:epsg", "mgrs:utm_zone",
+                "links", "assets", "collection", "datetime", "start_datetime", "end_datetime",
+                "generated_from", "good_pxl_pct", "grid:code", "last_updated", "bbox", "geometry")
+
+
+def mosaic_types():
+    import pyarrow as pa
+    asset = pa.struct([("href", pa.string()), ("title", pa.string()),
+                       ("description", pa.string()), ("type", pa.string()),
+                       ("roles", pa.list_(pa.string())), ("file:size", pa.int64()),
+                       ("file:checksum", pa.string())])
+    when = pa.timestamp("ms", tz="UTC")
+    return {
+        "type": pa.string(), "stac_version": pa.string(), "stac_extensions": pa.list_(pa.string()),
+        "id": pa.string(), "proj:epsg": pa.int64(), "mgrs:utm_zone": pa.string(),
+        "links": pa.list_(pa.struct([("href", pa.string()), ("rel", pa.string()),
+                                     ("type", pa.string())])),
+        "assets": pa.struct([(band, asset) for band in MOSAIC_BANDS]),
+        "collection": pa.string(), "datetime": when, "start_datetime": when, "end_datetime": when,
+        "generated_from": pa.list_(pa.string()), "good_pxl_pct": pa.float64(),
+        "grid:code": pa.string(), "last_updated": pa.string(),
+        "bbox": pa.struct([(k, pa.float64()) for k in ("xmin", "ymin", "xmax", "ymax")]),
+        "geometry": pa.binary(),
+    }
+
+
+def conform(array, typ):
+    """`array` as type `typ`: struct fields reordered, missing ones null."""
+    import pyarrow as pa
+    if isinstance(array, pa.ChunkedArray):
+        array = array.combine_chunks()
+    if pa.types.is_struct(typ):
+        have = {array.type.field(i).name for i in range(array.type.num_fields)}
+        extra = have - {f.name for f in typ}
+        if extra:
+            raise SystemExit(f"unexpected field(s) {sorted(extra)} in {array.type}")
+        children = [conform(array.field(f.name), f.type) if f.name in have
+                    else pa.nulls(len(array), f.type) for f in typ]
+        return pa.StructArray.from_arrays(children, fields=list(typ),
+                                          mask=array.is_null() if array.null_count else None)
+    return array.cast(typ)
+
+
+def conform_mosaics(table):
+    import pyarrow as pa
+    names = set(table.column_names)
+    if names - set(MOSAIC_ORDER):
+        raise SystemExit(f"unexpected column(s) {sorted(names - set(MOSAIC_ORDER))} "
+                         "in a mosaic partition; add them to MOSAIC_ORDER")
+    for name in ("type", "stac_version", "id", "assets", "collection", "bbox", "geometry"):
+        if name not in names:
+            raise SystemExit(f"a mosaic partition has no {name!r} column")
+    fixed = mosaic_types()
+    fields, columns = [], []
+    for name in MOSAIC_ORDER:
+        typ = fixed[name]
+        fields.append(pa.field(name, typ))
+        columns.append(conform(table[name], typ) if name in names else pa.nulls(len(table), typ))
+    return pa.Table.from_arrays(columns, schema=pa.schema(fields, metadata=table.schema.metadata))
+
+
+def write_partition(path: Path, rows: list[dict], cid: str = "") -> None:
     import rustac
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp.parquet")
     rustac.write_sync(str(tmp), rows)
+    if cid == MOSAICS:
+        import pyarrow.parquet as pq
+        meta = pq.read_metadata(tmp)
+        # pyarrow does not carry a file's key-value metadata (the `geo` and
+        # `stac-geoparquet` keys) into the table it reads: copy them over.
+        keep = {k: v for k, v in (meta.metadata or {}).items() if k != b"ARROW:schema"}
+        if b"geo" not in keep:
+            raise SystemExit(f"{tmp}: rustac wrote no GeoParquet metadata")
+        table = conform_mosaics(pq.read_table(tmp)).replace_schema_metadata(keep)
+        compression = meta.row_group(0).column(0).compression if meta.num_row_groups else "zstd"
+        pq.write_table(table, tmp, compression=compression.lower())
     tmp.replace(path)
 
 
@@ -269,6 +347,12 @@ def build(cid: str, snapshot: dict, state_path: Path, force: bool = False) -> di
         # no local copy (a CI runner) is fine, the bucket has it.
         if not force and old.get("fingerprint") == fp and (
                 not path.exists() or sha256_file(path) == old.get("index", {}).get("sha256")):
+            # The partition stays; what was left out of it, and whether the
+            # publisher still lists the period, can change on their own.
+            entry = dict(old, dropped_items=dropped_items.get(period, {}),
+                         dropped_assets=dropped_assets.get(period, {}))
+            entry.pop("removed_upstream", None)
+            periods[period] = entry
             continue
         if cid == EMBEDDINGS:
             for r in rows:
@@ -276,7 +360,7 @@ def build(cid: str, snapshot: dict, state_path: Path, force: bool = False) -> di
                 r["properties"]["table:row_count"] = rows_cache[key]["rows"]
                 if TABLE_EXT not in r["stac_extensions"]:
                     r["stac_extensions"].append(TABLE_EXT)
-        write_partition(path, rows)
+        write_partition(path, rows, cid)
         assets = [a for r in rows for a in r["assets"].values()]
         entry = {
             "fingerprint": fp,
@@ -299,9 +383,9 @@ def build(cid: str, snapshot: dict, state_path: Path, force: bool = False) -> di
             entry["items_with_tci"] = sum(1 for r in rows if "TCI" in r["assets"])
             # The overview is rebuilt from the new partition; until then it is stale.
             entry["pending"] = ["overview"] if entry["items_with_tci"] else []
-            # The overview is a function of the partition: a byte-identical
-            # partition (a forced rewrite) keeps it.
-            if "overview" in old and old.get("index", {}).get("sha256") == entry["index"]["sha256"]:
+            # The overview is a function of the rows and their files' ETags:
+            # unchanged inputs (a forced rewrite) keep it.
+            if "overview" in old and old.get("fingerprint") == fp:
                 entry["overview"] = old["overview"]
                 entry["pending"] = []
         if old.get("index", {}).get("sha256") != entry["index"]["sha256"]:
@@ -314,6 +398,7 @@ def build(cid: str, snapshot: dict, state_path: Path, force: bool = False) -> di
     for period in gone:
         # A period the publisher removed stays at its last version.
         periods[period]["removed_upstream"] = True
+    newly_gone = sorted(set(gone) - set(prior.get("removed_periods", [])))
     coll = snapshot["collection"]
     state = {
         "collection": cid,
@@ -328,14 +413,17 @@ def build(cid: str, snapshot: dict, state_path: Path, force: bool = False) -> di
     }
     if cid == EMBEDDINGS:
         state["embedding_files"] = rows_cache
-    for key in ("footprints", "thumbnail"):
+    for key in ("footprints", "pending_thumbnail"):
         if key in prior:
             state[key] = prior[key]
     # The footprint tiles cover every period, so any changed partition stales them.
     if restyled or prior.get("pending_footprints"):
         state["pending_footprints"] = True
     write_json(state_path, state)
-    return {"collection": cid, "rebuilt": rebuilt, "removed": gone}
+    # Anything in the state that moved (drop lists, counts, removals) changes
+    # the published tree, even when no partition was rewritten.
+    return {"collection": cid, "rebuilt": rebuilt, "removed": newly_gone,
+            "state_changed": state != prior}
 
 
 def main() -> int:

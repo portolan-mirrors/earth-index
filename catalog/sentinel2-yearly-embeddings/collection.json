@@ -89,7 +89,7 @@
       ]
     }
   },
-  "updated": "2026-12-25T06:26:14Z",
+  "updated": "2026-12-25T06:37:37Z",
   "earthindex:source_updated": "2025-03-07 19:21:59.401226",
   "partition:scheme": "hive",
   "partition:strategy": "attribute",
@@ -236,7 +236,7 @@
       "title": "Tile footprints (PMTiles, built from the index)",
       "description": "Vector tiles, layer `tiles`, zooms 0 to 8: one polygon per item and period, with the attributes the styles colour by.",
       "file:size": 9851688,
-      "file:checksum": "12204fc5a4767682e4ef712a4ccf261d377799ac72353fd7925ec8a10ae6e8cb8df5"
+      "file:checksum": "12205d9bfbf677a12d3f9e229f2bf1cbe9559ce3af66042f6e7ee10be00d6af3d58f"
     },
     "style-embeddings-per-tile": {
       "href": "./styles/embeddings-per-tile.json",
@@ -258,8 +258,8 @@
       ],
       "title": "Month of processing",
       "description": "Each MGRS tile coloured by the month of the publisher's `last_updated`, when the file was computed.",
-      "file:size": 1246,
-      "file:checksum": "1220cae8ad364a65bb5fb76d37dacab12c6281be93ae4eb8d6e4f0b4d64908b46c39"
+      "file:size": 1330,
+      "file:checksum": "12204961f83f9fc70ba61379283fc60b44cdf3144732c04296002c6cb59b92793808"
     }
   },
   "links": [

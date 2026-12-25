@@ -2,7 +2,7 @@
 
 [Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/earth-index/catalog.json) · [Published catalog](https://data.source.coop/portolan-mirrors/earth-index/catalog.json) · [Report a problem](https://github.com/portolan-mirrors/earth-index/issues) · [Hosting repository](https://source.coop/portolan-mirrors/earth-index)
 
-A git-backed [Portolan](https://www.portolan-sdi.org/) catalog of the two
+A git-backed [Portolan](https://www.portolan-sdi.org/) catalog of two of the
 openly licensed (CC BY 4.0) collections of [Earth Genome](https://earthgenome.org)'s
 [Earth Index STAC API](https://stac.earthgenome.org/):
 

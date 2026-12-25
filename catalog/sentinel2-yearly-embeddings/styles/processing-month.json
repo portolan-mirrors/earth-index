@@ -37,6 +37,10 @@
             "get",
             "processed"
           ],
+          "2025-02",
+          "#8dd3c7",
+          "2025-03",
+          "#bebada",
           "#cccccc"
         ],
         "fill-opacity": 0.8,

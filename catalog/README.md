@@ -37,10 +37,9 @@ they are not mirrored.
 | `sentinel2-yearly-mosaics-v6` | `other` |
 | `sentinel2-yearly-mosaics-v7` | `other` |
 
-6 more collections give `CC-BY-4.0`: `ssl4eo_monthly_embeddings`, `ssl4eo_monthly_embeddings_v7`, `ssl4eo_quarterly_embeddings`, `ssl4eo_quarterly_embeddings_v7`, `ssl4eo_yearly_embeddings`, `ssl4eo_yearly_embeddings_v7`. They are Earth Genome's
-SSL4EO embeddings, including the V7 generation. They are open, but outside the scope of this
-mirror ([portolan-data#172](https://github.com/portolan-sdi/portolan-data/issues/172)), which
-covers the two collections above; they are not included.
+6 more collections give `CC-BY-4.0`: `ssl4eo_monthly_embeddings`, `ssl4eo_monthly_embeddings_v7`, `ssl4eo_quarterly_embeddings`, `ssl4eo_quarterly_embeddings_v7`, `ssl4eo_yearly_embeddings`, `ssl4eo_yearly_embeddings_v7`. They are open, but outside the
+scope of this mirror ([portolan-data#172](https://github.com/portolan-sdi/portolan-data/issues/172)),
+which covers the two collections above; they are not included.
 
 Earth Genome's Source Cooperative READMEs for some of those products say CC BY 4.0, which
 disagrees with the API. This catalog follows the API until the publisher resolves it.

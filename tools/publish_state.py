@@ -38,7 +38,7 @@ def state_files(state_dir: Path = STATE) -> list[Path]:
             sys.exit(f"{path.name} describes {state.get('collection')!r}, not {cid!r}")
         if not state.get("periods"):
             sys.exit(f"{path.name} has no period")
-        if state.get("pending_footprints") or any(
+        if state.get("pending_footprints") or state.get("pending_thumbnail") or any(
                 p.get("pending") for p in state["periods"].values()):
             sys.exit(f"{path.name} still waits for a rebuild; finish tools/sync.py first")
         files.append(path)
