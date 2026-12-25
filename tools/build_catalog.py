@@ -1243,13 +1243,15 @@ def build() -> None:
     states = {cid: load_state(cid) for cid in COLLECTIONS}
     others = load_upstream_catalog().get("excluded", {})
     for cid, state in states.items():
+        # In the order they must be rebuilt.
+        for period, p in sorted(state["periods"].items()):
+            if p.get("pending"):
+                raise SystemExit(f"{cid} {period}: {p['pending']} pending; run "
+                                 f"tools/make_overview.py {period}")
         if state.get("pending_footprints") or "footprints" not in state:
-            raise SystemExit(f"{cid}: footprints are pending; run tools/build_footprints.py")
+            raise SystemExit(f"{cid}: footprints are pending; run tools/build_footprints.py {cid}")
         if state.get("pending_thumbnail"):
             raise SystemExit(f"{cid}: the thumbnail is pending; run tools/make_thumbnail.py {cid}")
-        for period, p in state["periods"].items():
-            if p.get("pending"):
-                raise SystemExit(f"{cid} {period}: {p['pending']} pending; rebuild it first")
         if cid == EMBEDDINGS and len(state["periods"]) != 1:
             # The embeddings docs describe one period, one model and one file
             # format. A new period may be another model (V7 was): a person

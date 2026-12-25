@@ -181,6 +181,17 @@ with tempfile.TemporaryDirectory() as tmp:
         s = json.loads(state.read_text())
         check(s["periods"][D]["pending"] == ["overview"] and s.get("pending_thumbnail"),
               "a pending default overview did not mark the thumbnail")
+        # A render while the overview is pending would draw the old one.
+        import make_thumbnail  # noqa: E402
+        with mock.patch.object(build_index, "STATE", tmp):
+            (tmp / f"{build_index.MOSAICS}.json").write_text(state.read_text())
+            try:
+                make_thumbnail.render(build_index.MOSAICS)
+                errors.append("a thumbnail was rendered over a pending overview")
+            except SystemExit as exc:
+                check("make_overview" in str(exc), f"unclear refusal: {exc}")
+            check(json.loads((tmp / f"{build_index.MOSAICS}.json").read_text())
+                  .get("pending_thumbnail"), "a refused render cleared the mark")
         s.pop("pending_thumbnail")
         s["periods"][D]["overview"] = {"size": 1}
         s["periods"][D]["pending"] = []

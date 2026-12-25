@@ -94,6 +94,12 @@ def footprint_layer(cid: str, bounds: list[float]) -> np.ndarray:
 
 
 def render(cid: str) -> Path:
+    state_path = build_index.STATE / f"{cid}.json"
+    if cid == build_index.MOSAICS and state_path.exists():
+        period = json.loads(state_path.read_text())["periods"].get(build_index.DEFAULT_PERIOD, {})
+        if "overview" in period.get("pending", []):
+            raise SystemExit(f"{cid}: the {build_index.DEFAULT_PERIOD} overview is pending; run "
+                             f"tools/make_overview.py {build_index.DEFAULT_PERIOD} first")
     bounds = frame()
     cdir = build_index.CATALOG / cid
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -115,7 +121,6 @@ def render(cid: str) -> Path:
     out = cdir / "thumbnail.png"
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(out, optimize=True)
     print(f"{cid}: {cover:.0%} of the frame coloured -> {out}")
-    state_path = build_index.STATE / f"{cid}.json"
     if state_path.exists():
         state = json.loads(state_path.read_text())
         if state.pop("pending_thumbnail", None):
