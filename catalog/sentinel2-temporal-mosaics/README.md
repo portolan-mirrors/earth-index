@@ -2,7 +2,7 @@
 
 [Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/collection.json) · [Source repository](https://github.com/portolan-mirrors/earth-index) · [Report a problem](https://github.com/portolan-mirrors/earth-index/issues) · [Hosting repository](https://source.coop/portolan-mirrors/earth-index)
 
-An index of Earth Genome's [cloud-free Sentinel-2 composites](https://source.coop/earthgenome/sentinel2-temporal-mosaics) for [Earth Index](https://earthindex.ai): one item per MGRS tile and period, each with 12 surface-reflectance bands and a true-colour image as COGs in Web Mercator. In the publisher's words, Sentinel-2 L2A scenes are "masked using the SCL band, then aggregated over a 1 year period. The median non-masked pixel values are then selected". This mirror links 44,312 items (76.27 TB) in place and adds one stac-geoparquet index per period, true-colour overviews and footprint tiles. 2022 and 2023 are near-global; the other periods are regional. Read [AGENTS.md](AGENTS.md) before you query.
+An index of Earth Genome's [cloud-free Sentinel-2 composites](https://source.coop/earthgenome/sentinel2-temporal-mosaics) for [Earth Index](https://earthindex.ai): one item per MGRS tile and period, each with 12 surface-reflectance bands and a true-colour image as COGs in Web Mercator. In the words of the [STAC collection](https://stac.earthgenome.org/collections/sentinel2-temporal-mosaics), Sentinel-2 L2A scenes are "masked using the SCL band, then aggregated over a 1 year period. The median non-masked pixel values are then selected". This mirror links 44,312 items (76.27 TB) in place and adds one stac-geoparquet index per period, true-colour overviews and footprint tiles. 2022 and 2023 are near-global; the other periods are regional. Read [AGENTS.md](AGENTS.md) before you query.
 
 ![True colour, 2023](thumbnail.png)
 
@@ -70,8 +70,8 @@ The STAC API gives the licence of this collection as `CC-BY-4.0` ([Creative Comm
 - Most band files were uploaded in parts, so their ETag is not a digest of the bytes. Those
   carry `file:size` only; the column "Files with an MD5" above counts the others.
 - What this mirror leaves out, because the files are not public or not there:
-  - The whole 2023-01-01 to 2023-06-01 period (1 items): files 1 no assets upstream.
-  - The whole 2024 period (1,018 items): files 13,162 not on Source Cooperative.
+  - The whole 2023-01-01 to 2023-06-01 period, 1 item: 1 item with no assets upstream.
+  - The whole 2024 period, 1,018 items: 13,162 files not on Source Cooperative.
   - Item `14VPP_2023-01-01_2024-01-01` (2023): no assets upstream.
   - Item `37TFF_2023-01-01_2024-01-01` (2023): no assets upstream.
 - `good_pxl_pct` is a share from 0 to 1, not a percentage, despite its name.

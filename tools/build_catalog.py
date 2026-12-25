@@ -321,13 +321,13 @@ BASEMAP_SOURCE = {
 
 
 def raster_style(period: str, name: str) -> dict:
+    description = (f"The true-colour overview of {label(period)} (the median composite's TCI "
+                   "files at about 1.2 km a pixel), over a light basemap. Needs "
+                   "maplibre-cog-protocol for the cog:// source.")
     return {
         "version": 8,
         "name": name,
-        "metadata": {"portolan:description": (
-            f"The true-colour overview of {label(period)} (the median composite's TCI "
-            "files at about 1.2 km a pixel), over a light basemap. Needs "
-            "maplibre-cog-protocol for the cog:// source.")},
+        "metadata": {"description": description, "portolan:description": description},
         "sources": {
             "basemap": BASEMAP_SOURCE,
             "overview": {"type": "raster", "tileSize": 256, "url": f"cog://{overview_url(period)}",
@@ -358,7 +358,8 @@ def fill_style(cid: str, name: str, description: str, fill: list, filt=None,
         layer["filter"] = filt
     layers.append(layer)
     return {
-        "version": 8, "name": name, "metadata": {"portolan:description": description},
+        "version": 8, "name": name, "metadata": {"description": description,
+                                                  "portolan:description": description},
         "sources": {"basemap": BASEMAP_SOURCE,
                     "tiles": {"type": "vector", "url": f"pmtiles://{PUBLIC}/{cid}/footprints.pmtiles",
                               "attribution": ATTRIBUTION}},
@@ -510,9 +511,10 @@ def collection_description(cid: str, state: dict) -> str:
             f"An index of Earth Genome's [cloud-free Sentinel-2 composites]({SOURCE_COOP[MOSAICS]}) "
             "for [Earth Index](https://earthindex.ai): one item per MGRS tile and period, each "
             "with 12 surface-reflectance bands and a true-colour image as COGs in Web Mercator. "
-            "In the publisher's words, Sentinel-2 L2A scenes are \"masked using the SCL band, "
-            "then aggregated over a 1 year period. The median non-masked pixel values are then "
-            f"selected\". This mirror links {fmt(n_items)} items ({tb(n_bytes)}) in place and "
+            "In the words of the [STAC collection]"
+            f"({upstream.STAC}/collections/{MOSAICS}), Sentinel-2 L2A scenes are \"masked using "
+            "the SCL band, then aggregated over a 1 year period. The median non-masked pixel "
+            f"values are then selected\". This mirror links {fmt(n_items)} items ({tb(n_bytes)}) in place and "
             f"adds one stac-geoparquet index per period, true-colour overviews and footprint "
             f"tiles. 2022 and 2023 are near-global; the other periods are regional. Read "
             "[AGENTS.md](AGENTS.md) before you query.")
@@ -683,9 +685,11 @@ def period_table(cid: str, state: dict) -> str:
 def dropped_text(cid: str, state: dict) -> str:
     lines = []
     for period, d in sorted(state.get("dropped_periods", {}).items()):
-        reasons = ", ".join(f"{fmt(n)} {r}" for r, n in sorted(d["assets"].items()))
-        lines.append(f"- The whole {label(period)} period ({fmt(d['items'])} items): "
-                     f"files {reasons}.")
+        why = "; ".join(f"{fmt(n)} {'item' if r == 'no assets upstream' else 'file'}"
+                        f"{'' if n == 1 else 's'} {'with ' + r if r == 'no assets upstream' else r}"
+                        for r, n in sorted(d["assets"].items()))
+        items = f"{fmt(d['items'])} item{'' if d['items'] == 1 else 's'}"
+        lines.append(f"- The whole {label(period)} period, {items}: {why}.")
     for period, p in sorted(state["periods"].items()):
         for item_id, reasons in sorted(p["dropped_items"].items()):
             lines.append(f"- Item `{item_id}` ({label(period)}): {'; '.join(reasons)}.")
@@ -831,8 +835,8 @@ Every claim here is quoted from the publisher or measured from the files. The co
   with `file:size`, or hash the file yourself.
 - A few items have only some files. Count them with `assets.B01 IS NULL`.
 - Neighbouring MGRS tiles overlap at their edges, so a point can fall in two rows of one period.
-- `generated_from` lists the L2A scenes that were candidates for the median; how many pixels
-  each contributed is not recorded.
+- `generated_from` lists, in the publisher's words, "the Sentinel L2A assets which contributed
+  to this asset"; how many pixels each gave is not recorded.
 
 ## Recipes
 
@@ -994,8 +998,9 @@ The STAC API gives the licence of this collection as `CC-BY-4.0` ([Creative Comm
 - The publisher marks this product deprecated: "This product is no longer updated. The latest
   generation is Earth Index Embeddings V7". It also warns that V7 "uses a different model ...
   so vectors from the two products are not comparable and must not be mixed in one index or
-  similarity search". V7 is in the STAC API as `ssl4eo_yearly_embeddings_v7` (also
-  `CC-BY-4.0`); it is outside the scope of this mirror and not included.
+  similarity search". The STAC API's `ssl4eo_yearly_embeddings_v7` (also `CC-BY-4.0`)
+  describes the same model, "SSL4EO-S12 DINO ViT-S/16", with its files in another bucket
+  (`s3://ei-ssl4eo-embeddings`); it is outside the scope of this mirror and not included.
 - What this mirror leaves out, because the files are not public, not there or not readable:
 {chr(10).join("  " + line for line in dropped_text(cid, state).splitlines())}
 - Every file was uploaded in parts, so no file has an MD5 checksum; compare `file:size`.
@@ -1083,6 +1088,7 @@ Barcelona.
 
 ```sql
 INSTALL spatial; LOAD spatial;
+SET enable_progress_bar = false;  -- the scan takes seconds, so keep stdout clean for scripts
 WITH tile AS (
     SELECT id, geometry, embedding::FLOAT[384] AS v
     FROM read_parquet('{url}')
@@ -1161,7 +1167,7 @@ API does not have: an index per period as stac-geoparquet you can query with Duc
 and (where the bucket has them) checksums, overviews, footprint maps and documentation. Read
 [AGENTS.md](AGENTS.md) before you query.
 
-| Collection | Items | Docs |
+| Collection | Upstream items indexed | Docs |
 |---|---:|---|
 {chr(10).join(rows)}
 
@@ -1175,8 +1181,12 @@ they are not mirrored.
 |---|---|
 {excluded}{open_text}
 
-Earth Genome's Source Cooperative READMEs for some of those products say CC BY 4.0, which
-disagrees with the API. This catalog follows the API until the publisher resolves it.
+Two of Earth Genome's Source Cooperative READMEs say CC BY 4.0 for imagery the API marks
+otherwise: [`earthindeximagery`](https://data.source.coop/earthgenome/earthindeximagery/README.md),
+which holds "calendar-year mosaics for 2022, 2023, 2024 and 2025", and
+[`earthindeximagery-v7`](https://data.source.coop/earthgenome/earthindeximagery-v7/README.md),
+whose README names the STAC collection `sentinel2-yearly-mosaics-v7` (`other` above). This
+catalog follows the API until the publisher resolves it.
 
 ## Licence
 

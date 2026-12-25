@@ -247,8 +247,8 @@
       ],
       "title": "Embeddings per tile",
       "description": "Each MGRS tile coloured by the number of embeddings in its file (rows, from the Parquet footer). Red marks files with fewer than 200,000, far below their neighbours.",
-      "file:size": 1628,
-      "file:checksum": "12205afc07f9afcfacea4140499f2f48fe7eaf7533e3384a781b32fe489e65b9b2d3"
+      "file:size": 1816,
+      "file:checksum": "12208744cd6b09b6a683738e6aa891d3d103a12a6aa675711765f22a7de676861bb7"
     },
     "style-processing-month": {
       "href": "./styles/processing-month.json",
@@ -258,8 +258,8 @@
       ],
       "title": "Month of processing",
       "description": "Each MGRS tile coloured by the month of the publisher's `last_updated`, when the file was computed.",
-      "file:size": 1330,
-      "file:checksum": "12204961f83f9fc70ba61379283fc60b44cdf3144732c04296002c6cb59b92793808"
+      "file:size": 1452,
+      "file:checksum": "12206f979272a6f0215070eee44761e3940ed7c682f0a7623156c81ab7ef8bca9706"
     }
   },
   "links": [

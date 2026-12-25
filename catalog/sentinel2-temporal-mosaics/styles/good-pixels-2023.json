@@ -2,6 +2,7 @@
   "version": 8,
   "name": "Share of good pixels, 2023",
   "metadata": {
+    "description": "Each MGRS tile of the 2023 composite, coloured by the publisher's `good_pxl_pct` (shown in percent): the share of pixels left after cloud masking.",
     "portolan:description": "Each MGRS tile of the 2023 composite, coloured by the publisher's `good_pxl_pct` (shown in percent): the share of pixels left after cloud masking."
   },
   "sources": {

@@ -11,7 +11,7 @@
   ],
   "id": "sentinel2-temporal-mosaics",
   "title": "Earth Index Sentinel-2 L2A temporal mosaics, 2018 to 2024",
-  "description": "An index of Earth Genome's [cloud-free Sentinel-2 composites](https://source.coop/earthgenome/sentinel2-temporal-mosaics) for [Earth Index](https://earthindex.ai): one item per MGRS tile and period, each with 12 surface-reflectance bands and a true-colour image as COGs in Web Mercator. In the publisher's words, Sentinel-2 L2A scenes are \"masked using the SCL band, then aggregated over a 1 year period. The median non-masked pixel values are then selected\". This mirror links 44,312 items (76.27 TB) in place and adds one stac-geoparquet index per period, true-colour overviews and footprint tiles. 2022 and 2023 are near-global; the other periods are regional. Read [AGENTS.md](AGENTS.md) before you query.",
+  "description": "An index of Earth Genome's [cloud-free Sentinel-2 composites](https://source.coop/earthgenome/sentinel2-temporal-mosaics) for [Earth Index](https://earthindex.ai): one item per MGRS tile and period, each with 12 surface-reflectance bands and a true-colour image as COGs in Web Mercator. In the words of the [STAC collection](https://stac.earthgenome.org/collections/sentinel2-temporal-mosaics), Sentinel-2 L2A scenes are \"masked using the SCL band, then aggregated over a 1 year period. The median non-masked pixel values are then selected\". This mirror links 44,312 items (76.27 TB) in place and adds one stac-geoparquet index per period, true-colour overviews and footprint tiles. 2022 and 2023 are near-global; the other periods are regional. Read [AGENTS.md](AGENTS.md) before you query.",
   "license": "CC-BY-4.0",
   "keywords": [
     "Sentinel-2",
@@ -331,8 +331,8 @@
       ],
       "title": "True colour, 2023",
       "description": "The true-colour overview of 2023 (the median composite's TCI files at about 1.2 km a pixel), over a light basemap. Needs maplibre-cog-protocol for the cog:// source.",
-      "file:size": 1088,
-      "file:checksum": "1220a8e87cd65444429a7ffaf6fc684c9f3ea98893aa93267ed51a9a457baabe6b8c"
+      "file:size": 1276,
+      "file:checksum": "1220fcfc4e6671af0f7dc1cdbd536abc00de6db774ac9a012279b7ec95c0026e0051"
     },
     "style-true-colour-2022": {
       "href": "./styles/true-colour-2022.json",
@@ -342,8 +342,8 @@
       ],
       "title": "True colour, 2022",
       "description": "The true-colour overview of 2022 (the median composite's TCI files at about 1.2 km a pixel), over a light basemap. Needs maplibre-cog-protocol for the cog:// source.",
-      "file:size": 1088,
-      "file:checksum": "122024649b2f486d3f1a9db9b293a9b12d3d16151f51c942f4258ecb0fce62b6a970"
+      "file:size": 1276,
+      "file:checksum": "1220a18e67f0c20d46bde28b8cea05c0b162d4e336c98c64533aa2f41890c51d8af0"
     },
     "style-good-pixels-2023": {
       "href": "./styles/good-pixels-2023.json",
@@ -353,8 +353,8 @@
       ],
       "title": "Share of good pixels, 2023",
       "description": "Each MGRS tile of the 2023 composite, coloured by the publisher's `good_pxl_pct` (shown in percent): the share of pixels left after cloud masking.",
-      "file:size": 1573,
-      "file:checksum": "1220c965d083b1663f0c9f6f7fd10b8701e4df48f3c2fc327f5c71a8f298c3edaba3"
+      "file:size": 1742,
+      "file:checksum": "1220df5bcd052afc8d4ef722e28a8c9b62064d09e12771162c5c81b47075b4223d92"
     },
     "style-other-periods": {
       "href": "./styles/other-periods.json",
@@ -364,8 +364,8 @@
       ],
       "title": "Regional and short periods",
       "description": "The tiles of the periods other than 2022 and 2023: the 2018 to 2021 composites over part of South America, and the short 2024 windows. 2022 and 2023 are not drawn.",
-      "file:size": 2099,
-      "file:checksum": "1220674b85866e63bd67f89e1ce7ed0c7c349af8c58ae5547cde08645aac97dd01f8"
+      "file:size": 2285,
+      "file:checksum": "12202260460c77129abe8a038c53f07ba3a2b5eed54c123ff71545d5dfb4916ef85e"
     }
   },
   "links": [

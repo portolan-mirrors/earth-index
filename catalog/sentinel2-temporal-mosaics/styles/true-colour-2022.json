@@ -2,6 +2,7 @@
   "version": 8,
   "name": "True colour, 2022",
   "metadata": {
+    "description": "The true-colour overview of 2022 (the median composite's TCI files at about 1.2 km a pixel), over a light basemap. Needs maplibre-cog-protocol for the cog:// source.",
     "portolan:description": "The true-colour overview of 2022 (the median composite's TCI files at about 1.2 km a pixel), over a light basemap. Needs maplibre-cog-protocol for the cog:// source."
   },
   "sources": {

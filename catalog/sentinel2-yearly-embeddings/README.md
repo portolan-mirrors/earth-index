@@ -92,8 +92,9 @@ The STAC API gives the licence of this collection as `CC-BY-4.0` ([Creative Comm
 - The publisher marks this product deprecated: "This product is no longer updated. The latest
   generation is Earth Index Embeddings V7". It also warns that V7 "uses a different model ...
   so vectors from the two products are not comparable and must not be mixed in one index or
-  similarity search". V7 is in the STAC API as `ssl4eo_yearly_embeddings_v7` (also
-  `CC-BY-4.0`); it is outside the scope of this mirror and not included.
+  similarity search". The STAC API's `ssl4eo_yearly_embeddings_v7` (also `CC-BY-4.0`)
+  describes the same model, "SSL4EO-S12 DINO ViT-S/16", with its files in another bucket
+  (`s3://ei-ssl4eo-embeddings`); it is outside the scope of this mirror and not included.
 - What this mirror leaves out, because the files are not public, not there or not readable:
   - Item `01KGT_2024-01-01_2025-01-01` (2024): missing from the Source Cooperative listing.
   - Item `05VMK_2024-01-01_2025-01-01` (2024): missing from the Source Cooperative listing.

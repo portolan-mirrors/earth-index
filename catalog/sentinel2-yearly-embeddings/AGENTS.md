@@ -51,6 +51,7 @@ Barcelona.
 
 ```sql
 INSTALL spatial; LOAD spatial;
+SET enable_progress_bar = false;  -- the scan takes seconds, so keep stdout clean for scripts
 WITH tile AS (
     SELECT id, geometry, embedding::FLOAT[384] AS v
     FROM read_parquet('https://data.source.coop/earthgenome/earthindexembeddings/2024/31TDF_2024-01-01_2025-01-01.parquet')

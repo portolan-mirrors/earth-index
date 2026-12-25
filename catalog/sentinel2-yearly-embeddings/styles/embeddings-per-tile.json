@@ -2,6 +2,7 @@
   "version": 8,
   "name": "Embeddings per tile",
   "metadata": {
+    "description": "Each MGRS tile coloured by the number of embeddings in its file (rows, from the Parquet footer). Red marks files with fewer than 200,000, far below their neighbours.",
     "portolan:description": "Each MGRS tile coloured by the number of embeddings in its file (rows, from the Parquet footer). Red marks files with fewer than 200,000, far below their neighbours."
   },
   "sources": {

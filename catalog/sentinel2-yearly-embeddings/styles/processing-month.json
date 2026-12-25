@@ -2,6 +2,7 @@
   "version": 8,
   "name": "Month of processing",
   "metadata": {
+    "description": "Each MGRS tile coloured by the month of the publisher's `last_updated`, when the file was computed.",
     "portolan:description": "Each MGRS tile coloured by the month of the publisher's `last_updated`, when the file was computed."
   },
   "sources": {

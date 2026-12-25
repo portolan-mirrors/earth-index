@@ -2,6 +2,7 @@
   "version": 8,
   "name": "Regional and short periods",
   "metadata": {
+    "description": "The tiles of the periods other than 2022 and 2023: the 2018 to 2021 composites over part of South America, and the short 2024 windows. 2022 and 2023 are not drawn.",
     "portolan:description": "The tiles of the periods other than 2022 and 2023: the 2018 to 2021 composites over part of South America, and the short 2024 windows. 2022 and 2023 are not drawn."
   },
   "sources": {

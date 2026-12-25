@@ -41,8 +41,8 @@ Every claim here is quoted from the publisher or measured from the files. The co
   with `file:size`, or hash the file yourself.
 - A few items have only some files. Count them with `assets.B01 IS NULL`.
 - Neighbouring MGRS tiles overlap at their edges, so a point can fall in two rows of one period.
-- `generated_from` lists the L2A scenes that were candidates for the median; how many pixels
-  each contributed is not recorded.
+- `generated_from` lists, in the publisher's words, "the Sentinel L2A assets which contributed
+  to this asset"; how many pixels each gave is not recorded.
 
 ## Recipes
 
