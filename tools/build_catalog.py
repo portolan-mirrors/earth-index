@@ -900,6 +900,11 @@ tiles.
 """
 
 
+def mean_mb(period_entry: dict) -> str:
+    """The mean file size of a period, from the state, in whole MB."""
+    return fmt(round(period_entry["bytes"] / period_entry["assets"] / 1e6))
+
+
 def embeddings_readme(state: dict) -> str:
     cid = EMBEDDINGS
     (period, p), = sorted(state["periods"].items())
@@ -968,7 +973,8 @@ ORDER BY ST_Distance(geometry, ST_Point({POINT[0]}, {POINT[1]}))
 LIMIT 1;
 ```
 
-DuckDB reads only the columns it needs, so this takes seconds on a 480 MB file. To find the
+DuckDB reads only the columns it needs, so this takes seconds on a file of
+{mean_mb(p)} MB on average. To find the
 file for any other point, query the index:
 
 ```sql
@@ -1034,7 +1040,7 @@ repeats them and rereads only files whose ETag changed.
 
 def embeddings_agents(state: dict) -> str:
     cid = EMBEDDINGS
-    (period, _), = sorted(state["periods"].items())
+    (period, p), = sorted(state["periods"].items())
     url = f"https://data.source.coop/{upstream.COLLECTIONS[cid]}2024/{POINT_TILE}_{period}.parquet"
     return f"""# AGENTS.md: {cid}
 
@@ -1069,7 +1075,7 @@ The points are WGS 84 longitude and latitude (the files' GeoParquet `geo` metada
 - `embedding` is `FLOAT[]`, not `FLOAT[384]`. Cast it before `array_cosine_similarity` or
   `array_inner_product`.
 - The vectors are not normalised. Use cosine similarity, or normalise first.
-- A file holds a few hundred thousand rows and about 480 MB. Select the columns you need:
+- A file holds {fmt(round(p["embeddings"] / p["items"]))} rows and {mean_mb(p)} MB on average. Select the columns you need:
   DuckDB then reads only those.
 - Vectors from Earth Genome's V7 product (another model) are not comparable with these.
 - `proj:epsg` is the string `"4326"` in the index, not an integer.

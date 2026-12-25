@@ -31,7 +31,7 @@ The points are WGS 84 longitude and latitude (the files' GeoParquet `geo` metada
 - `embedding` is `FLOAT[]`, not `FLOAT[384]`. Cast it before `array_cosine_similarity` or
   `array_inner_product`.
 - The vectors are not normalised. Use cosine similarity, or normalise first.
-- A file holds a few hundred thousand rows and about 480 MB. Select the columns you need:
+- A file holds 234,108 rows and 477 MB on average. Select the columns you need:
   DuckDB then reads only those.
 - Vectors from Earth Genome's V7 product (another model) are not comparable with these.
 - `proj:epsg` is the string `"4326"` in the index, not an integer.

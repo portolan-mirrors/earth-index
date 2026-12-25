@@ -62,7 +62,8 @@ ORDER BY ST_Distance(geometry, ST_Point(2.17, 41.387))
 LIMIT 1;
 ```
 
-DuckDB reads only the columns it needs, so this takes seconds on a 480 MB file. To find the
+DuckDB reads only the columns it needs, so this takes seconds on a file of
+477 MB on average. To find the
 file for any other point, query the index:
 
 ```sql
