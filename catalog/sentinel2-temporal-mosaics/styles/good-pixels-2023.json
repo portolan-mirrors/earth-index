@@ -1,0 +1,63 @@
+{
+  "version": 8,
+  "name": "Share of good pixels, 2023",
+  "metadata": {
+    "portolan:description": "Each MGRS tile of the 2023 composite, coloured by the publisher's `good_pxl_pct` (shown in percent): the share of pixels left after cloud masking."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "tiles": {
+      "type": "vector",
+      "url": "pmtiles://https://data.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/footprints.pmtiles",
+      "attribution": "Earth Index by Earth Genome, CC BY 4.0. Contains modified Copernicus Sentinel data."
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "tiles",
+      "type": "fill",
+      "source": "tiles",
+      "source-layer": "tiles",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "good_pxl_pct"
+          ],
+          "#d73027",
+          90,
+          "#fc8d59",
+          95,
+          "#fee08b",
+          98,
+          "#91cf60",
+          99.5,
+          "#1a9850"
+        ],
+        "fill-opacity": 0.8,
+        "fill-outline-color": "#555555"
+      },
+      "filter": [
+        "==",
+        [
+          "get",
+          "period"
+        ],
+        "2023-01-01_2024-01-01"
+      ]
+    }
+  ]
+}

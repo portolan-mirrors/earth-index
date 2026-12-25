@@ -1,97 +1,62 @@
-# Portolan Catalog Template
+# Earth Index Sentinel-2 mosaics and embeddings: Portolan mirror
 
-A starting point for a [Portolan](https://www.portolan-sdi.org/) catalog whose
-metadata lives in git. Click **Use this template**, work through
-[SETUP.md](SETUP.md), and you have a repository whose CI validates every change
-before it publishes.
+[Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/earth-index/catalog.json) · [Published catalog](https://data.source.coop/portolan-mirrors/earth-index/catalog.json) · [Report a problem](https://github.com/portolan-mirrors/earth-index/issues) · [Hosting repository](https://source.coop/portolan-mirrors/earth-index)
 
-**`catalog/` is the published catalog.** Everything in it is published.
-Everything outside it never is. That boundary is the whole publish contract,
-and `tools/publish.py` has no flag or config key that widens it.
+A git-backed [Portolan](https://www.portolan-sdi.org/) catalog of the two
+openly licensed (CC BY 4.0) collections of [Earth Genome](https://earthgenome.org)'s
+[Earth Index STAC API](https://stac.earthgenome.org/):
 
-## Three kinds of file
+- `sentinel2-temporal-mosaics`: cloud-free Sentinel-2 L2A median composites
+  per MGRS tile, 2018 to 2024 (near-global for 2022 and 2023), 12 bands and a
+  true-colour image as COGs in Web Mercator;
+- `sentinel2-yearly-embeddings`: 2024 embeddings, 384 float32 values per point
+  from the SoftCon (DINOv2 ViT-S/14) model, one GeoParquet file per MGRS tile.
 
-| Kind | Where | Example |
-|---|---|---|
-| Tracked and published | inside `catalog/` | STAC JSON, `README.md`, `AGENTS.md`, thumbnails, logos |
-| Tracked, never published | outside `catalog/` | `tools/`, `tests/`, `docs/`, this README, `catalog.publish.yaml` |
-| Neither | gitignored | GeoParquet, COGs, PMTiles, credentials |
+Earth Genome's files stay where they are on Source Cooperative. This mirror
+adds a stac-geoparquet index per compositing period (with file sizes, and MD5
+checksums where the bucket has them), true-colour overview COGs, footprint
+tiles, styles, thumbnails and documentation, including the embedding format
+and DuckDB recipes that read one point's vector. The other collections of
+the API are listed in the [catalog README](catalog/README.md) with their
+licences, and are not mirrored.
 
-The data lives in object storage next to the published metadata. The
-repository references it by URL and never stores it.
+Tracking issue: [portolan-data#172](https://github.com/portolan-sdi/portolan-data/issues/172).
+
+## How this mirror stays current
+
+[`sync.yml`](.github/workflows/sync.yml) runs weekly on a GitHub-hosted
+runner, with no agent and no repository secret:
+
+1. It downloads the state the published catalog was built from (`sync/` in
+   the bucket) and checks the `license` of every collection in the API. A
+   mirrored collection whose licence is no longer `CC-BY-4.0` stops the run;
+   a newly open collection is reported, never added.
+2. It crawls every item of the two collections and lists their prefixes in
+   Earth Genome's bucket, anonymously.
+3. It fingerprints each compositing period from its items and its files'
+   ETags, and rebuilds only the periods whose fingerprint moved: their
+   partition, their overview (mosaics), and the collection's footprint tiles
+   and thumbnail. A week with no change publishes nothing.
+4. It gates the rebuilt tree with the same checks as CI, publishes it through
+   the org's OIDC role (`arn:aws:iam::939788573396:role/source-coop-portolan-mirrors`),
+   then advances the published state. A separate job commits the regenerated
+   metadata to `main`.
+5. Every run then compares the publication with `main` and runs the
+   documented queries, and opens or closes a "Scheduled sync failed" issue.
+
+[`publish.yml`](.github/workflows/publish.yml) republishes `main` after every
+merge, and [`docs-check.yml`](.github/workflows/docs-check.yml) runs the
+documented queries against the publication weekly.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `catalog/` | The published tree, synced 1:1 to object storage |
-| `catalog.publish.yaml` | Where it publishes, and under what public URL |
-| `tools/publish.py` | The sync. Dry run by default |
-| `tools/upload_data.py` | The data upload. Dry run by default |
-| `tests/` | The gates CI runs on every pull request |
-| `docs/conformance.md` | Any validator finding this catalog accepts, and why |
-| `SETUP.md` | The checklist. Delete it when you are done |
+| `catalog/` | The published tree. Tracked metadata; data files are git-ignored |
+| `tools/` | Crawl, index, overview, footprints, thumbnails, generator, sync, publish |
+| `tests/` | The gates: links, STAC schemas, rashid, generated tree, sync logic, documented queries |
+| `catalog.publish.yaml` | Where it publishes |
+| `AGENTS.md` | How to build, publish and maintain it |
 
-## Publish
-
-```bash
-python3 tools/publish.py            # dry run: what would change
-python3 tools/publish.py --confirm  # upload; needs AWS credentials
-```
-
-It never deletes. Removing a file from `catalog/` does not unpublish it, so
-delete the object yourself if that is what you meant.
-
-## Upload the data
-
-The data is too large for git, so it lives outside `catalog/`.
-`tools/upload_data.py` carries it to the same bucket prefix. Set `data_dir` in
-`catalog.publish.yaml` to the directory that holds it.
-
-```bash
-python3 tools/upload_data.py            # dry run: what would change
-python3 tools/upload_data.py --confirm  # upload; needs AWS credentials
-```
-
-Both scripts share one set of rules. `upload_data.py` imports the sentinel
-guard, the content types, the change detection, and the upload pool from
-`publish.py`. It changes one thing, the directory it walks. Only the suffixes
-in its allow-list upload, so staged scratch files stay out of the bucket.
-
-## Test
-
-```bash
-python3 tests/run_all.py
-```
-
-| Gate | What it checks |
-|---|---|
-| `test_setup.py` | Template placeholders are all edited, or all untouched |
-| `test_links.py` | Every relative link and asset href resolves |
-| `test_publish.py` | Nothing outside `catalog/` can be uploaded |
-| `test_upload_data.py` | Only staged files with an allowed suffix upload |
-| `test_stac_valid.py` | Valid STAC 1.1.0 and declared extensions, via `stac-node-validator` |
-| `test_conformance.py` | Portolan conformance, via `rashid` |
-
-Both validator gates fail when their tools are absent. CI installs both.
-For local runs, install them first (Node.js 22.12.0 or newer is required):
-
-```bash
-python -m pip install 'rashid>=0.5.2,<0.6.0'
-npm install --global stac-node-validator@2.0.0
-```
-
-## What this template does not decide
-
-How a published catalog points back at the repository that maintains it. Three
-encodings are in use across real catalogs and none is standardized, so this
-template ships none of them rather than freezing one in by default. The
-tradeoffs are in
-[portolan-spec#145](https://github.com/portolan-sdi/portolan-spec/issues/145)
-and in the
-[git-backed catalogs guidance](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md).
-
-## License
-
-Apache-2.0, covering the tooling in this repository. The data you catalog
-carries its own license, which belongs in `catalog/README.md`.
+Licence of this repository's code: Apache 2.0 ([LICENSE](LICENSE)). The data
+are Earth Genome's, under CC BY 4.0.

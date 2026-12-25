@@ -1,0 +1,110 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+  ],
+  "id": "2024-01-01_2024-07-01",
+  "collection": "sentinel2-temporal-mosaics",
+  "bbox": [
+    -67.20330435299996,
+    -2.802651091999962,
+    94.93880182600003,
+    15.377139587000045
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -67.20330435299996,
+          -2.802651091999962
+        ],
+        [
+          94.93880182600003,
+          -2.802651091999962
+        ],
+        [
+          94.93880182600003,
+          15.377139587000045
+        ],
+        [
+          -67.20330435299996,
+          15.377139587000045
+        ],
+        [
+          -67.20330435299996,
+          -2.802651091999962
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "2024-01-01 to 2024-07-01: index of 79 MGRS tiles",
+    "description": "The 2024-01-01 to 2024-07-01 partition of the index: one stac-geoparquet row per upstream item, 79 rows linking 1,027 files (126.2 GB) in place on Source Cooperative.",
+    "datetime": null,
+    "start_datetime": "2024-01-01T00:00:00Z",
+    "end_datetime": "2024-07-01T00:00:00Z",
+    "updated": "2026-12-25T06:26:10Z",
+    "earthindex:source_updated": "2024-07-24"
+  },
+  "assets": {
+    "index": {
+      "href": "../index/period=2024-01-01_2024-07-01/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Item index, 2024-01-01 to 2024-07-01 (stac-geoparquet)",
+      "description": "One row per upstream item of 2024-01-01 to 2024-07-01, with the publisher's fields and the URLs, sizes and, where the bucket has one, MD5 checksums of its files.",
+      "table:row_count": 79,
+      "table:primary_geometry": "geometry",
+      "file:size": 78187,
+      "file:checksum": "12202a34122c4d55c6e95d89d19292ad1b391b1cd05205c124899a920cffb084e723"
+    },
+    "overview": {
+      "href": "../overviews/2024-01-01_2024-07-01.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "True-colour overview, 2024-01-01 to 2024-07-01",
+      "description": "RGBA COG in EPSG:3857 at about 1.2 km a pixel (zoom 7), averaged from the internal overviews of the 79 TCI files of the period. Alpha is 0 where no tile has data.",
+      "start_datetime": "2024-01-01T00:00:00Z",
+      "end_datetime": "2024-07-01T00:00:00Z",
+      "proj:code": "EPSG:3857",
+      "proj:bbox": [
+        -7482267.824779334,
+        -313086.06785608083,
+        10569100.77504789,
+        1734203.297734078
+      ],
+      "proj:shape": [
+        1674,
+        14760
+      ],
+      "file:size": 1563684,
+      "file:checksum": "1220ba35cd4c37ae267df318a323e19628d07f7fd3aa9d3cae72966009c5c2e76e67"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}

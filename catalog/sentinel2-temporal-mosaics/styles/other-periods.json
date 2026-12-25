@@ -1,0 +1,79 @@
+{
+  "version": 8,
+  "name": "Regional and short periods",
+  "metadata": {
+    "portolan:description": "The tiles of the periods other than 2022 and 2023: the 2018 to 2021 composites over part of South America, and the short 2024 windows. 2022 and 2023 are not drawn."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "tiles": {
+      "type": "vector",
+      "url": "pmtiles://https://data.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/footprints.pmtiles",
+      "attribution": "Earth Index by Earth Genome, CC BY 4.0. Contains modified Copernicus Sentinel data."
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "tiles",
+      "type": "fill",
+      "source": "tiles",
+      "source-layer": "tiles",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "period"
+          ],
+          "2018-01-01_2019-01-01",
+          "#8dd3c7",
+          "2019-01-01_2020-01-01",
+          "#bebada",
+          "2020-01-01_2021-01-01",
+          "#fb8072",
+          "2021-01-01_2022-01-01",
+          "#80b1d3",
+          "2024-01-01_2024-07-01",
+          "#fdb462",
+          "2024-03-01_2024-06-25",
+          "#b3de69",
+          "2024-04-01_2024-08-01",
+          "#fccde5",
+          "#cccccc"
+        ],
+        "fill-opacity": 0.8,
+        "fill-outline-color": "#555555"
+      },
+      "filter": [
+        "match",
+        [
+          "get",
+          "period"
+        ],
+        [
+          "2018-01-01_2019-01-01",
+          "2019-01-01_2020-01-01",
+          "2020-01-01_2021-01-01",
+          "2021-01-01_2022-01-01",
+          "2024-01-01_2024-07-01",
+          "2024-03-01_2024-06-25",
+          "2024-04-01_2024-08-01"
+        ],
+        true,
+        false
+      ]
+    }
+  ]
+}

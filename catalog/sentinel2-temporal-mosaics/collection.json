@@ -1,0 +1,517 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://schemas.portolan-sdi.org/incubating/partition/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+  ],
+  "id": "sentinel2-temporal-mosaics",
+  "title": "Earth Index Sentinel-2 L2A temporal mosaics, 2018 to 2024",
+  "description": "An index of Earth Genome's [cloud-free Sentinel-2 composites](https://source.coop/earthgenome/sentinel2-temporal-mosaics) for [Earth Index](https://earthindex.ai): one item per MGRS tile and period, each with 12 surface-reflectance bands and a true-colour image as COGs in Web Mercator. In the publisher's words, Sentinel-2 L2A scenes are \"masked using the SCL band, then aggregated over a 1 year period. The median non-masked pixel values are then selected\". This mirror links 44,312 items (76.27 TB) in place and adds one stac-geoparquet index per period, true-colour overviews and footprint tiles. 2022 and 2023 are near-global; the other periods are regional. Read [AGENTS.md](AGENTS.md) before you query.",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "Sentinel-2",
+    "L2A",
+    "cloud-free mosaic",
+    "median composite",
+    "surface reflectance",
+    "MGRS",
+    "COG",
+    "Earth Index",
+    "Earth Genome"
+  ],
+  "providers": [
+    {
+      "name": "Earth Genome",
+      "roles": [
+        "producer",
+        "processor",
+        "licensor"
+      ],
+      "url": "https://earthgenome.org",
+      "description": "Built the composites and the embeddings for Earth Index, and publishes them on Source Cooperative and in its STAC API."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/earth-index",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this catalog: the period indexes, the overviews and footprint tiles, the STAC metadata and the documentation. It hosts none of Earth Genome's files."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ],
+      "links": [
+        {
+          "rel": "about",
+          "href": "https://source.coop/portolan-mirrors/earth-index",
+          "type": "text/html"
+        }
+      ],
+      "roles": [
+        "host",
+        "maintainer"
+      ]
+    }
+  ],
+  "attribution": "Earth Index by Earth Genome, CC BY 4.0. Contains modified Copernicus Sentinel data.",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -83.83595142099995,
+          180.0,
+          83.74834535500008
+        ],
+        [
+          -80.10036002499999,
+          -18.17690269299993,
+          -44.01142918499994,
+          9.046743365000054
+        ],
+        [
+          -80.10036002499999,
+          -18.17690269299993,
+          -44.01142918499994,
+          9.046743365000054
+        ],
+        [
+          -80.10036002499999,
+          -18.17690269299993,
+          -44.01142918499994,
+          9.046743365000054
+        ],
+        [
+          -80.10036002499999,
+          -18.17690269299993,
+          -44.01142918499994,
+          9.046743365000054
+        ],
+        [
+          -179.93420177199997,
+          -83.83595142099995,
+          180.0,
+          83.74834535500008
+        ],
+        [
+          -179.93420177199997,
+          -83.83595142099995,
+          180.0,
+          83.74834535500008
+        ],
+        [
+          -67.20330435299996,
+          -2.802651091999962,
+          94.93880182600003,
+          15.377139587000045
+        ],
+        [
+          -57.00017993599994,
+          -0.088482726999928,
+          -54.211852636999936,
+          3.617264616000057
+        ],
+        [
+          -67.20330435299996,
+          -0.992949042999953,
+          -61.109075118999954,
+          4.523924453000063
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2018-01-01T00:00:00Z",
+          "2024-08-01T00:00:00Z"
+        ],
+        [
+          "2018-01-01T00:00:00Z",
+          "2019-01-01T00:00:00Z"
+        ],
+        [
+          "2019-01-01T00:00:00Z",
+          "2020-01-01T00:00:00Z"
+        ],
+        [
+          "2020-01-01T00:00:00Z",
+          "2021-01-01T00:00:00Z"
+        ],
+        [
+          "2021-01-01T00:00:00Z",
+          "2022-01-01T00:00:00Z"
+        ],
+        [
+          "2022-01-01T00:00:00Z",
+          "2023-01-01T00:00:00Z"
+        ],
+        [
+          "2023-01-01T00:00:00Z",
+          "2024-01-01T00:00:00Z"
+        ],
+        [
+          "2024-01-01T00:00:00Z",
+          "2024-07-01T00:00:00Z"
+        ],
+        [
+          "2024-03-01T00:00:00Z",
+          "2024-06-25T00:00:00Z"
+        ],
+        [
+          "2024-04-01T00:00:00Z",
+          "2024-08-01T00:00:00Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T06:26:10Z",
+  "earthindex:source_updated": "2024-07-24",
+  "partition:scheme": "hive",
+  "partition:strategy": "attribute",
+  "partition:keys": [
+    {
+      "name": "period",
+      "type": "string",
+      "description": "Compositing period, `<start>_<end>`, for example `2023-01-01_2024-01-01`. The value is in the path only, not in the files."
+    }
+  ],
+  "partition:file_count": 9,
+  "partition:glob": "s3://us-west-2.opendata.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/index/period=*/items.parquet",
+  "table:row_count": 44312,
+  "table:primary_geometry": "geometry",
+  "table:columns": [
+    {
+      "name": "type",
+      "type": "string",
+      "description": "STAC object type, `Feature` in every row."
+    },
+    {
+      "name": "stac_version",
+      "type": "string",
+      "description": "STAC version of the publisher's item."
+    },
+    {
+      "name": "stac_extensions",
+      "type": "list<string>",
+      "description": "Extension schemas of the item: the publisher's, plus the file extension this mirror adds for `file:size` and `file:checksum`."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "The publisher's item id, `<MGRS tile>_<start>_<end>`, for example `31TDF_2023-01-01_2024-01-01`. It is also the folder or file name in Earth Genome's bucket. Unique within the collection."
+    },
+    {
+      "name": "geometry",
+      "type": "geometry",
+      "description": "Footprint of the MGRS tile as a polygon in OGC:CRS84 longitude and latitude, as the publisher wrote it, with its constant `z = 0` dropped."
+    },
+    {
+      "name": "bbox",
+      "type": "struct<xmin, ymin, xmax, ymax>",
+      "description": "Bounding box of `geometry` in degrees, the GeoParquet covering column."
+    },
+    {
+      "name": "links",
+      "type": "list<struct<href, rel, type>>",
+      "description": "The publisher's links: `self` (the item in the STAC API), `collection`, `parent` and `root`."
+    },
+    {
+      "name": "collection",
+      "type": "string",
+      "description": "The publisher's collection id, which is also this mirror's collection id."
+    },
+    {
+      "name": "datetime",
+      "type": "timestamp",
+      "description": "Null: each item is a composite over an interval, given by `start_datetime` and `end_datetime`. Where the publisher omitted the key, the mirror wrote it as null."
+    },
+    {
+      "name": "start_datetime",
+      "type": "timestamp",
+      "description": "Start of the compositing period, inclusive."
+    },
+    {
+      "name": "end_datetime",
+      "type": "timestamp",
+      "description": "End of the compositing period. The publisher gives the first day after the period, so the 2023 period ends `2024-01-01T00:00:00Z`."
+    },
+    {
+      "name": "grid:code",
+      "type": "string",
+      "description": "The MGRS tile, as `MGRS-<tile>`, for example `MGRS-31TDF`."
+    },
+    {
+      "name": "mgrs:utm_zone",
+      "type": "string",
+      "description": "UTM zone number of the MGRS tile, as text."
+    },
+    {
+      "name": "last_updated",
+      "type": "string",
+      "description": "The publisher's processing date of the item, as text. Its format varies: a date in the mosaics, a date and time in the embeddings."
+    },
+    {
+      "name": "assets",
+      "type": "struct",
+      "description": "One asset per band file the publisher lists and this mirror found in the public bucket: `B01` to `B12`, `B8A` (no `B10`) and `TCI`. Each holds `href` (the file on data.source.coop), `type`, `title`, `description`, `roles` (`TCI` only: `thumbnail` and `visual`), `file:size` (bytes, from the bucket listing) and `file:checksum` (an MD5 multihash, only for files uploaded in one part). An asset absent from an item is null."
+    },
+    {
+      "name": "generated_from",
+      "type": "list<string>",
+      "description": "URLs of the Sentinel-2 L2A items in Element 84's Earth Search STAC that went into the composite, as the publisher lists them."
+    },
+    {
+      "name": "good_pxl_pct",
+      "type": "double",
+      "description": "The publisher's estimate of the share of good (unmasked) pixels, from 0 to 1 despite its name. The publisher's README calls it \"the estimated percentage of 'good' (non masked) pixels\"."
+    },
+    {
+      "name": "proj:epsg",
+      "type": "int64",
+      "description": "`3857`: every band file is in Web Mercator."
+    },
+    {
+      "name": "period",
+      "type": "string",
+      "description": "Not in the files: the Hive partition value from the path, `<start>_<end>`, which DuckDB adds with `hive_partitioning = true`."
+    }
+  ],
+  "item_assets": {
+    "index": {
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Item index partition (stac-geoparquet)"
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "True colour, 2023",
+      "description": "The default style at the full extent, over a light basemap.",
+      "file:size": 591757,
+      "file:checksum": "1220e1e53b48b5b417c4f7759b5f5f0fb4a9a0864ddcbd636bb18cb05e0a85bd79a7"
+    },
+    "footprints": {
+      "href": "./footprints.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "roles": [
+        "visual"
+      ],
+      "title": "Tile footprints (PMTiles, built from the index)",
+      "description": "Vector tiles, layer `tiles`, zooms 0 to 8: one polygon per item and period, with the attributes the styles colour by.",
+      "file:size": 22197996,
+      "file:checksum": "1220c0d07de2f33b1976e31192e6e3fe0c54604a71dca5acb055b1a7e98057460c93"
+    },
+    "style-true-colour-2023": {
+      "href": "./styles/true-colour-2023.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "True colour, 2023",
+      "description": "The true-colour overview of 2023 (the median composite's TCI files at about 1.2 km a pixel), over a light basemap. Needs maplibre-cog-protocol for the cog:// source.",
+      "file:size": 1088,
+      "file:checksum": "1220a8e87cd65444429a7ffaf6fc684c9f3ea98893aa93267ed51a9a457baabe6b8c"
+    },
+    "style-true-colour-2022": {
+      "href": "./styles/true-colour-2022.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "True colour, 2022",
+      "description": "The true-colour overview of 2022 (the median composite's TCI files at about 1.2 km a pixel), over a light basemap. Needs maplibre-cog-protocol for the cog:// source.",
+      "file:size": 1088,
+      "file:checksum": "122024649b2f486d3f1a9db9b293a9b12d3d16151f51c942f4258ecb0fce62b6a970"
+    },
+    "style-good-pixels-2023": {
+      "href": "./styles/good-pixels-2023.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Share of good pixels, 2023",
+      "description": "Each MGRS tile of the 2023 composite, coloured by the publisher's `good_pxl_pct` (shown in percent): the share of pixels left after cloud masking.",
+      "file:size": 1573,
+      "file:checksum": "1220c965d083b1663f0c9f6f7fd10b8701e4df48f3c2fc327f5c71a8f298c3edaba3"
+    },
+    "style-other-periods": {
+      "href": "./styles/other-periods.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Regional and short periods",
+      "description": "The tiles of the periods other than 2022 and 2023: the 2018 to 2021 composites over part of South America, and the short 2024 windows. 2022 and 2023 are not drawn.",
+      "file:size": 2099,
+      "file:checksum": "1220674b85866e63bd67f89e1ce7ed0c7c349af8c58ae5547cde08645aac97dd01f8"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://browser.stac.earthgenome.org/collections/sentinel2-temporal-mosaics",
+      "type": "text/html",
+      "title": "The collection in Earth Genome's STAC Browser"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://stac.earthgenome.org/collections/sentinel2-temporal-mosaics",
+      "type": "application/json",
+      "title": "The collection in Earth Genome's STAC API"
+    },
+    {
+      "rel": "related",
+      "href": "https://source.coop/earthgenome/sentinel2-temporal-mosaics",
+      "type": "text/html",
+      "title": "Earth Genome's files on Source Cooperative"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "related",
+      "href": "../sentinel2-yearly-embeddings/collection.json",
+      "type": "application/json",
+      "title": "Earth Index Sentinel-2 yearly embeddings, 2024 (SoftCon)"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./footprints.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Tile footprints",
+      "pmtiles:layers": [
+        "tiles"
+      ]
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/collection.json",
+      "type": "text/html",
+      "title": "Open in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/earth-index",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/earth-index/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/earth-index",
+      "type": "text/html",
+      "title": "portolan-mirrors/earth-index on Source Cooperative"
+    },
+    {
+      "rel": "item",
+      "href": "./2018-01-01_2019-01-01/2018-01-01_2019-01-01.json",
+      "type": "application/geo+json",
+      "title": "2018"
+    },
+    {
+      "rel": "item",
+      "href": "./2019-01-01_2020-01-01/2019-01-01_2020-01-01.json",
+      "type": "application/geo+json",
+      "title": "2019"
+    },
+    {
+      "rel": "item",
+      "href": "./2020-01-01_2021-01-01/2020-01-01_2021-01-01.json",
+      "type": "application/geo+json",
+      "title": "2020"
+    },
+    {
+      "rel": "item",
+      "href": "./2021-01-01_2022-01-01/2021-01-01_2022-01-01.json",
+      "type": "application/geo+json",
+      "title": "2021"
+    },
+    {
+      "rel": "item",
+      "href": "./2022-01-01_2023-01-01/2022-01-01_2023-01-01.json",
+      "type": "application/geo+json",
+      "title": "2022"
+    },
+    {
+      "rel": "item",
+      "href": "./2023-01-01_2024-01-01/2023-01-01_2024-01-01.json",
+      "type": "application/geo+json",
+      "title": "2023"
+    },
+    {
+      "rel": "item",
+      "href": "./2024-01-01_2024-07-01/2024-01-01_2024-07-01.json",
+      "type": "application/geo+json",
+      "title": "2024-01-01 to 2024-07-01"
+    },
+    {
+      "rel": "item",
+      "href": "./2024-03-01_2024-06-25/2024-03-01_2024-06-25.json",
+      "type": "application/geo+json",
+      "title": "2024-03-01 to 2024-06-25"
+    },
+    {
+      "rel": "item",
+      "href": "./2024-04-01_2024-08-01/2024-04-01_2024-08-01.json",
+      "type": "application/geo+json",
+      "title": "2024-04-01 to 2024-08-01"
+    }
+  ]
+}

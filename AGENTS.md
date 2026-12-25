@@ -1,74 +1,86 @@
-<!-- ops-sync:begin — synced from portolan-sdi/portolan-ops. Edit there, not here. -->
-# Portolan agent norms
+# Earth Index mirror: git-backed Portolan catalog
 
-All agents MUST read this document before starting work, with no exceptions, ever. (Claude Code does not read `AGENTS.md` but imports this file via a one-line `CLAUDE.md`.) Most of this content is synced downstream from `portolan-ops`. Put repo-specific instructions in `AGENTS.md`, never in `CLAUDE.md`, which the sync overwrites.
+The tools and the tracked metadata of a Portolan catalog of Earth Genome's
+Earth Index Sentinel-2 temporal mosaics and 2024 yearly embeddings, the two
+collections of <https://stac.earthgenome.org> whose licence is `CC-BY-4.0`.
+It is published to Source Cooperative at `s3://portolan-mirrors/earth-index`
+and served at <https://data.source.coop/portolan-mirrors/earth-index/catalog.json>.
+Tracking issue: [portolan-data#172](https://github.com/portolan-sdi/portolan-data/issues/172).
+Contact: nissim@radiant.earth.
 
-## Ground rules
+Earth Genome's files (about 77 TB of COGs and 8.5 TB of GeoParquet, on
+Source Cooperative under `earthgenome/`) are never copied. The index rows
+link them in place. The period partitions, the overviews, the footprint
+tiles and the metadata are the only bytes this repository publishes.
 
-Before you start work, read [norms/repos.md](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/repos.md). Also read each norm the task touches: [norms/ci.md](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/ci.md) for a workflow or CI change, [norms/prose.md](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/prose.md) for prose you publish, and [norms/docs.md](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/docs.md) for docs. The [policies](https://github.com/portolan-sdi/portolan-ops/blob/main/policies/) cover contribution, conduct, AI use, and security. Read the policy a task touches. Report a vulnerability as [SECURITY.md](https://github.com/portolan-sdi/portolan-ops/blob/main/policies/SECURITY.md) says.
+Use conventional commits.
 
-The [portolan-spec](https://github.com/portolan-sdi/portolan-spec) repo is the absolute ground truth for the Portolan spec. All other tools are downstream of it.
+### Never mirror another collection without review
 
-Before documenting any command, flag, or API, verify that it exists.
+Only `sentinel2-temporal-mosaics` and `sentinel2-yearly-embeddings` are in
+scope. `tools/upstream.py` refuses to sync a collection whose `license` is no
+longer `CC-BY-4.0`, and reports (never adds) a newly open collection.
 
-Use conventional commits always.
+### Edit the generator, not its output
 
-All tickets and PRs MUST follow the [templates](https://github.com/portolan-sdi/portolan-ops/blob/main/templates/).
+`tools/build_catalog.py` writes every STAC object, `README.md`, `AGENTS.md`
+and style under `catalog/`; `tools/make_thumbnail.py` renders the
+thumbnails; `tools/icon.py` draws the root icon. Nothing under `catalog/` is
+hand-written. The partitions (`index/period=*/items.parquet`), the overviews
+(`overviews/*.tif`) and the footprint tiles (`footprints.pmtiles`) are
+git-ignored: they are built and published, never committed.
 
-GitHub applies issue forms only in the web UI. With `gh issue create`, write each form field as a `### <field label>` heading, in the form's order. Include each field the selected form requires. When the form has a Priority field, give one of `P0` to `P3` from the [priority rubric](https://github.com/portolan-sdi/portolan-ops/blob/main/norms/repos.md#priority). Pass the form's type label with `--label`, and pass the body with `--body-file`.
+### State
 
-## Org-wide facts
+`work/state/<collection>.json` is what the tree is built from: per period, a
+fingerprint of its rows and its files' ETags, counts, the bbox, and the size
+and sha256 of the partition and overview; per collection, the footprint
+tiles and (embeddings) the footer facts of every file. `upstream.json` holds
+the licences of the API's other collections. All of it is published at
+`sync/` in the bucket, and `tools/build_catalog.py --from-published` rebuilds
+the tracked tree from it. A period's `pending` list, or a collection's
+`pending_footprints`, names what a sync still has to rebuild. Never hand-edit
+a state file.
 
-The canonical homepage is <https://www.portolan-sdi.org/>.
+### Building from scratch
 
-Community discussion happens in the [Portolan Google Group](https://groups.google.com/g/portolan) and the [Portolan channel](https://cloudnativegeo.slack.com/archives/C0A1JBH9529) in Cloud-Native Geo Slack. Planning happens in [org-level GitHub projects](https://github.com/orgs/portolan-sdi/projects/1).
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt 'rashid>=0.5.2,<0.6.0'
+.venv/bin/python tools/sync.py          # crawl, index, overviews, footprints, thumbnails, tree
+.venv/bin/python tests/run_all.py
+```
 
-Files between `ops-sync` markers are synced from [portolan-ops](https://github.com/portolan-sdi/portolan-ops). They are overwritten on every sync run. To change one, edit it in portolan-ops.
+A first run reads every embedding file's Parquet footer (about 18,000) and
+about 20,000 TCI overviews per global mosaic period; run it in us-west-2,
+where the reads are free. It needs tippecanoe and the GDAL command line tools.
 
-One canonical home per fact. If a value like a color, URL, or policy line exists in portolan-ops, link to it rather than copying it.
-<!-- ops-sync:end -->
+### Publishing
 
-## This Repository
+CI publishes: `.github/workflows/sync.yml` (weekly, after a change upstream)
+and `.github/workflows/publish.yml` (on every push to main, while that commit
+is still the tip), both with the org's OIDC role
+(`arn:aws:iam::939788573396:role/source-coop-portolan-mirrors`). No
+repository secret is involved. To publish by hand, through data.source.coop
+with the `source-coop-proxy` AWS profile (`credential_process = source-coop
+creds`); do not export `source-coop creds` into the shell:
 
-A template for a git-backed Portolan catalog. Repositories created from it
-inherit everything here, so a mistake in this file propagates.
+```bash
+.venv/bin/python tools/publish.py --via-proxy --confirm \
+  && .venv/bin/python tools/publish_state.py --via-proxy --confirm
+```
 
-### The publish boundary
+`tools/publish.py` runs `tools/preflight.py` first, uploads only changed
+files and never deletes. `tools/publish_state.py` refuses a state with a
+pending rebuild. This repository does not use `portolan push`.
 
-`catalog/` is the published catalog. Everything in it is published, and
-nothing outside it ever is. Do not move a file into `catalog/` to make it
-publish, and do not add a path outside `publish_dir` to `tools/publish.py`.
-The boundary is the only thing standing between a scratch file and a public
-bucket, and it holds because it is structural rather than a list of
-exclusions.
+### Validation
 
-### Data never enters git
-
-Never commit a GeoParquet, COG, PMTiles, Zarr, or COPC file. If a gate needs
-bytes to check, generate them in CI. Git keeps every version of a binary
-forever and deleting it later reclaims nothing.
+`python3 tests/run_all.py` after a build. `tests/test_doc_queries.py` runs the
+documented queries and claim checks (published URLs, or `DOCS_BASE=catalog`
+before a publish). Do not run `portolan check` or rashid with data checks on
+the upstream files: they would read 85 TB.
 
 ### The conformance allow-list
 
-`ACCEPTED` in `tests/test_conformance.py` ships empty. Never add an entry
-without a matching row in `docs/conformance.md` giving the rule, where it
-fires, why it is accepted, and the issue tracking its removal.
-
-### Published agent guides
-
-Every claim in a `catalog/**/AGENTS.md` is either quoted from a source or
-measured from the data. An invented join key or column name produces a
-confident wrong answer that nothing downstream catches.
-
-### The links back to this repository
-
-`catalog/catalog.json` ships a `vcs` link and an `issues` link. Both hrefs are
-setup placeholders, so `tests/test_setup.py` catches a half-edited repository.
-The Portolan spec recommends these two links for a git-backed catalog. See
-[git-backed catalogs](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md),
-which merged in August 2026.
-
-Keep both hrefs absolute. The repository sits outside the published catalog,
-so a relative href resolves against the public base URL. Each placeholder
-holds a `://`, because `tests/test_links.py` treats an href without one as a
-path and looks for it on disk.
+`ACCEPTED` in `tests/test_conformance.py` is empty. Never add an entry
+without a matching row in `docs/conformance.md`.

@@ -1,0 +1,47 @@
+{
+  "version": 8,
+  "name": "Month of processing",
+  "metadata": {
+    "portolan:description": "Each MGRS tile coloured by the month of the publisher's `last_updated`, when the file was computed."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "tiles": {
+      "type": "vector",
+      "url": "pmtiles://https://data.source.coop/portolan-mirrors/earth-index/sentinel2-yearly-embeddings/footprints.pmtiles",
+      "attribution": "Earth Index by Earth Genome, CC BY 4.0. Contains modified Copernicus Sentinel data."
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "tiles",
+      "type": "fill",
+      "source": "tiles",
+      "source-layer": "tiles",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "processed"
+          ],
+          "#cccccc"
+        ],
+        "fill-opacity": 0.8,
+        "fill-outline-color": "#555555"
+      }
+    }
+  ]
+}

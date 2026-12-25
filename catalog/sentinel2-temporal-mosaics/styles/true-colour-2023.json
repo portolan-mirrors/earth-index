@@ -1,0 +1,35 @@
+{
+  "version": 8,
+  "name": "True colour, 2023",
+  "metadata": {
+    "portolan:description": "The true-colour overview of 2023 (the median composite's TCI files at about 1.2 km a pixel), over a light basemap. Needs maplibre-cog-protocol for the cog:// source."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "overview": {
+      "type": "raster",
+      "tileSize": 256,
+      "url": "cog://https://data.source.coop/portolan-mirrors/earth-index/sentinel2-temporal-mosaics/overviews/2023-01-01_2024-01-01.tif",
+      "attribution": "Earth Index by Earth Genome, CC BY 4.0. Contains modified Copernicus Sentinel data."
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "overview",
+      "type": "raster",
+      "source": "overview"
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://schemas.portolan-sdi.org/incubating/partition/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+  ],
+  "id": "sentinel2-yearly-embeddings",
+  "title": "Earth Index Sentinel-2 yearly embeddings, 2024 (SoftCon)",
+  "description": "An index of Earth Genome's [Earth Index embeddings](https://source.coop/earthgenome/earthindexembeddings) for 2024: one GeoParquet file per MGRS tile, 4,147,690,763 embeddings in all, each a 384-dimension float32 vector from the [SoftCon](https://github.com/zhu-xlab/softcon) DINOv2 ViT-S/14 model at a point. This mirror links 17,717 files (8.46 TB) in place and adds a stac-geoparquet index, with the row count of every file, and footprint tiles. The publisher has since released a [V7 generation](https://source.coop/earthgenome/earthindex-embeddings-v7) with another model, whose vectors are not comparable. Read [AGENTS.md](AGENTS.md) before you query.",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "Sentinel-2",
+    "embeddings",
+    "foundation model",
+    "SoftCon",
+    "DINOv2",
+    "similarity search",
+    "GeoParquet",
+    "MGRS",
+    "Earth Index",
+    "Earth Genome"
+  ],
+  "providers": [
+    {
+      "name": "Earth Genome",
+      "roles": [
+        "producer",
+        "processor",
+        "licensor"
+      ],
+      "url": "https://earthgenome.org",
+      "description": "Built the composites and the embeddings for Earth Index, and publishes them on Source Cooperative and in its STAC API."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/earth-index",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this catalog: the period indexes, the overviews and footprint tiles, the STAC metadata and the documentation. It hosts none of Earth Genome's files."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ],
+      "links": [
+        {
+          "rel": "about",
+          "href": "https://source.coop/portolan-mirrors/earth-index",
+          "type": "text/html"
+        }
+      ],
+      "roles": [
+        "host",
+        "maintainer"
+      ]
+    }
+  ],
+  "attribution": "Earth Index by Earth Genome, CC BY 4.0. Contains modified Copernicus Sentinel data.",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -60.524149181999974,
+          180.0,
+          70.30601749200008
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2024-01-01T00:00:00Z",
+          "2025-01-01T00:00:00Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T06:26:14Z",
+  "earthindex:source_updated": "2025-03-07 19:21:59.401226",
+  "partition:scheme": "hive",
+  "partition:strategy": "attribute",
+  "partition:keys": [
+    {
+      "name": "period",
+      "type": "string",
+      "description": "Compositing period, `<start>_<end>`, for example `2023-01-01_2024-01-01`. The value is in the path only, not in the files."
+    }
+  ],
+  "partition:file_count": 1,
+  "partition:glob": "s3://us-west-2.opendata.source.coop/portolan-mirrors/earth-index/sentinel2-yearly-embeddings/index/period=*/items.parquet",
+  "table:row_count": 17717,
+  "table:primary_geometry": "geometry",
+  "table:columns": [
+    {
+      "name": "type",
+      "type": "string",
+      "description": "STAC object type, `Feature` in every row."
+    },
+    {
+      "name": "stac_version",
+      "type": "string",
+      "description": "STAC version of the publisher's item."
+    },
+    {
+      "name": "stac_extensions",
+      "type": "list<string>",
+      "description": "Extension schemas of the item: the publisher's, plus the file extension this mirror adds for `file:size` and `file:checksum`."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "The publisher's item id, `<MGRS tile>_<start>_<end>`, for example `31TDF_2023-01-01_2024-01-01`. It is also the folder or file name in Earth Genome's bucket. Unique within the collection."
+    },
+    {
+      "name": "geometry",
+      "type": "geometry",
+      "description": "Footprint of the MGRS tile as a polygon in OGC:CRS84 longitude and latitude, as the publisher wrote it, with its constant `z = 0` dropped."
+    },
+    {
+      "name": "bbox",
+      "type": "struct<xmin, ymin, xmax, ymax>",
+      "description": "Bounding box of `geometry` in degrees, the GeoParquet covering column."
+    },
+    {
+      "name": "links",
+      "type": "list<struct<href, rel, type>>",
+      "description": "The publisher's links: `self` (the item in the STAC API), `collection`, `parent` and `root`."
+    },
+    {
+      "name": "collection",
+      "type": "string",
+      "description": "The publisher's collection id, which is also this mirror's collection id."
+    },
+    {
+      "name": "datetime",
+      "type": "timestamp",
+      "description": "Null: each item is a composite over an interval, given by `start_datetime` and `end_datetime`. Where the publisher omitted the key, the mirror wrote it as null."
+    },
+    {
+      "name": "start_datetime",
+      "type": "timestamp",
+      "description": "Start of the compositing period, inclusive."
+    },
+    {
+      "name": "end_datetime",
+      "type": "timestamp",
+      "description": "End of the compositing period. The publisher gives the first day after the period, so the 2023 period ends `2024-01-01T00:00:00Z`."
+    },
+    {
+      "name": "grid:code",
+      "type": "string",
+      "description": "The MGRS tile, as `MGRS-<tile>`, for example `MGRS-31TDF`."
+    },
+    {
+      "name": "mgrs:utm_zone",
+      "type": "string",
+      "description": "UTM zone number of the MGRS tile, as text."
+    },
+    {
+      "name": "last_updated",
+      "type": "string",
+      "description": "The publisher's processing date of the item, as text. Its format varies: a date in the mosaics, a date and time in the embeddings."
+    },
+    {
+      "name": "assets",
+      "type": "struct",
+      "description": "One asset, `embeddings`: `href` (the GeoParquet file on data.source.coop), `type`, `title`, `description` and `file:size` (bytes, from the bucket listing). Every file was uploaded in parts, so none has a checksum."
+    },
+    {
+      "name": "generated_from",
+      "type": "string",
+      "description": "URL of the item the embeddings were computed from. It names an item of the publisher's `sentinel2-yearly-mosaics` collection, whose STAC licence is `proprietary`, not of `sentinel2-temporal-mosaics`."
+    },
+    {
+      "name": "proj:code",
+      "type": "string",
+      "description": "`EPSG:4326`, the CRS of the points in the file."
+    },
+    {
+      "name": "proj:epsg",
+      "type": "string",
+      "description": "`4326`, as text: the publisher wrote the code as a string."
+    },
+    {
+      "name": "table:row_count",
+      "type": "int64",
+      "description": "Added by this mirror: the number of embeddings (rows) in the file, read from its Parquet footer."
+    },
+    {
+      "name": "period",
+      "type": "string",
+      "description": "Not in the files: the Hive partition value from the path, `<start>_<end>`, which DuckDB adds with `hive_partitioning = true`."
+    }
+  ],
+  "item_assets": {
+    "index": {
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Item index partition (stac-geoparquet)"
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Embeddings per tile",
+      "description": "The default style at the full extent, over a light basemap.",
+      "file:size": 82741,
+      "file:checksum": "122005efa3e573a5adb13e6ac3fcc623be6948379cdd1ce3cb37c31b0b888afae773"
+    },
+    "footprints": {
+      "href": "./footprints.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "roles": [
+        "visual"
+      ],
+      "title": "Tile footprints (PMTiles, built from the index)",
+      "description": "Vector tiles, layer `tiles`, zooms 0 to 8: one polygon per item and period, with the attributes the styles colour by.",
+      "file:size": 9851688,
+      "file:checksum": "12204fc5a4767682e4ef712a4ccf261d377799ac72353fd7925ec8a10ae6e8cb8df5"
+    },
+    "style-embeddings-per-tile": {
+      "href": "./styles/embeddings-per-tile.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "Embeddings per tile",
+      "description": "Each MGRS tile coloured by the number of embeddings in its file (rows, from the Parquet footer). Red marks files with fewer than 200,000, far below their neighbours.",
+      "file:size": 1628,
+      "file:checksum": "12205afc07f9afcfacea4140499f2f48fe7eaf7533e3384a781b32fe489e65b9b2d3"
+    },
+    "style-processing-month": {
+      "href": "./styles/processing-month.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Month of processing",
+      "description": "Each MGRS tile coloured by the month of the publisher's `last_updated`, when the file was computed.",
+      "file:size": 1246,
+      "file:checksum": "1220cae8ad364a65bb5fb76d37dacab12c6281be93ae4eb8d6e4f0b4d64908b46c39"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/earth-index/sentinel2-yearly-embeddings/collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://browser.stac.earthgenome.org/collections/sentinel2-yearly-embeddings",
+      "type": "text/html",
+      "title": "The collection in Earth Genome's STAC Browser"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://stac.earthgenome.org/collections/sentinel2-yearly-embeddings",
+      "type": "application/json",
+      "title": "The collection in Earth Genome's STAC API"
+    },
+    {
+      "rel": "related",
+      "href": "https://source.coop/earthgenome/earthindexembeddings",
+      "type": "text/html",
+      "title": "Earth Genome's files on Source Cooperative"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "related",
+      "href": "https://source.coop/earthgenome/earthindex-embeddings-v7",
+      "type": "text/html",
+      "title": "Earth Index Embeddings V7 (newer, another model, not mirrored)"
+    },
+    {
+      "rel": "related",
+      "href": "../sentinel2-temporal-mosaics/collection.json",
+      "type": "application/json",
+      "title": "Earth Index Sentinel-2 L2A temporal mosaics, 2018 to 2024"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./footprints.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Tile footprints",
+      "pmtiles:layers": [
+        "tiles"
+      ]
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/earth-index/sentinel2-yearly-embeddings/collection.json",
+      "type": "text/html",
+      "title": "Open in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/earth-index",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/earth-index/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/earth-index",
+      "type": "text/html",
+      "title": "portolan-mirrors/earth-index on Source Cooperative"
+    },
+    {
+      "rel": "item",
+      "href": "./2024-01-01_2025-01-01/2024-01-01_2025-01-01.json",
+      "type": "application/geo+json",
+      "title": "2024"
+    }
+  ]
+}

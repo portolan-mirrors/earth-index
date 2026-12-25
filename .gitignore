@@ -36,3 +36,11 @@ __pycache__/
 *.pyc
 .venv/
 .ruff_cache/
+
+# Generated and published, never committed: the period partitions, the
+# overviews and the footprint tiles (all matched by the data rules above).
+/work
+grades/
+/.roborev/
+*.tmp
+*.download

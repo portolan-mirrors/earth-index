@@ -2,15 +2,55 @@
   "type": "Catalog",
   "stac_version": "1.1.0",
   "stac_extensions": [
-    "https://schemas.portolan-sdi.org/portolan/v0.2.0/schema.json"
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json"
   ],
-  "id": "example-catalog",
-  "title": "Example Catalog",
-  "description": "TODO(setup): one or two sentences saying what this catalog holds, who produced the data, and who it is for. A person and an agent both read this first.",
+  "id": "earth-index",
+  "title": "Earth Index Sentinel-2 mosaics and embeddings (Earth Genome)",
+  "description": "A Portolan catalog of the two openly licensed collections of [Earth Genome](https://earthgenome.org)'s [Earth Index](https://earthindex.ai) STAC API: cloud-free Sentinel-2 composites (2018 to 2024, near-global for 2022 and 2023) and 2024 image embeddings from a foundation model, both CC BY 4.0. Earth Genome's files stay where they are on Source Cooperative. This catalog adds an index per period as stac-geoparquet, overviews and footprint maps. The README lists the API's other collections and their licences; none is included. Read [AGENTS.md](AGENTS.md) before you query.",
+  "keywords": [
+    "Sentinel-2",
+    "embeddings",
+    "cloud-free mosaic",
+    "Earth Index",
+    "Earth Genome",
+    "STAC",
+    "GeoParquet",
+    "COG"
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ],
+      "links": [
+        {
+          "rel": "about",
+          "href": "https://source.coop/portolan-mirrors/earth-index",
+          "type": "text/html"
+        }
+      ],
+      "roles": [
+        "host",
+        "maintainer"
+      ]
+    }
+  ],
+  "updated": "2026-12-25T06:26:14Z",
   "links": [
     {
       "rel": "root",
       "href": "./catalog.json",
+      "type": "application/json",
+      "title": "Earth Index (Earth Genome)"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/earth-index/catalog.json",
       "type": "application/json"
     },
     {
@@ -26,14 +66,64 @@
       "title": "Catalog agent guide"
     },
     {
+      "rel": "icon",
+      "href": "./_assets/icon.png",
+      "type": "image/png",
+      "title": "Earth Index mirror icon"
+    },
+    {
+      "rel": "via",
+      "href": "https://browser.stac.earthgenome.org/",
+      "type": "text/html",
+      "title": "Earth Genome's STAC Browser"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://stac.earthgenome.org/",
+      "type": "application/json",
+      "title": "Earth Genome's STAC API"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/earth-index/catalog.json",
+      "type": "text/html",
+      "title": "Open in the Portolan data browser"
+    },
+    {
       "rel": "vcs",
-      "href": "https://github.com/TODO(setup)",
+      "href": "https://github.com/portolan-mirrors/earth-index",
+      "type": "text/html",
       "title": "Source repository"
     },
     {
       "rel": "issues",
-      "href": "https://github.com/TODO(setup)/issues",
+      "href": "https://github.com/portolan-mirrors/earth-index/issues",
+      "type": "text/html",
       "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/earth-index",
+      "type": "text/html",
+      "title": "portolan-mirrors/earth-index on Source Cooperative"
+    },
+    {
+      "rel": "child",
+      "href": "./sentinel2-temporal-mosaics/collection.json",
+      "type": "application/json",
+      "title": "Earth Index Sentinel-2 L2A temporal mosaics, 2018 to 2024"
+    },
+    {
+      "rel": "child",
+      "href": "./sentinel2-yearly-embeddings/collection.json",
+      "type": "application/json",
+      "title": "Earth Index Sentinel-2 yearly embeddings, 2024 (SoftCon)"
     }
   ]
 }
